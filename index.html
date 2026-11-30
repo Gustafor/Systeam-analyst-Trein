@@ -10,6 +10,7 @@
   <header class="site-header">
     <a class="brand" href="index.html">Проектирование API для системного аналитика</a>
     <span class="spacer"></span>
+    <a href="editor.html">Редактор OpenAPI</a>
     <a href="PLAN.md">План курса</a>
     <a href="SOURCES.md">Источники</a>
   </header>
@@ -29,68 +30,102 @@
   </section>
 
   <div class="container">
-    <div class="card">
-      <h3>Как устроен курс</h3>
-      <p>
-        Каждый модуль содержит урок, встроенную презентацию, практические задания с
-        решениями, тест и вариации заданий. Начни с модуля 1 и иди последовательно.
-      </p>
-      <p>
-        Как запустить сайт локально — см. <a href="README.md">README</a>.
-        Детальный учебный план — <a href="PLAN.md">PLAN.md</a>.
-      </p>
+    <div class="card dashboard" id="dashboard">
+      <h3>Мой прогресс</h3>
+      <div class="progress"><div class="progress-bar" id="overall-bar"></div><div class="progress-label" id="overall-label"></div></div>
+      <p id="continue-line"></p>
+      <button class="btn" id="reset-progress">Сбросить прогресс</button>
     </div>
 
-    <h2 class="level-title">Junior — фундамент</h2>
-    <ul class="module-list">
-      <li><span class="module-num">1</span><span class="module-title"><a href="module.html?m=junior/01-rol-analitika">Роль системного аналитика в проектировании API</a></span><span class="module-status done">готово</span></li>
-      <li><span class="module-num">2</span><span class="module-title">HTTP для аналитика: методы, статусы, заголовки, URL</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">3</span><span class="module-title">Форматы данных: JSON, XML, сериализация</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">4</span><span class="module-title">REST-стиль: ресурсы, stateless, HATEOAS</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">5</span><span class="module-title">Проектирование ресурсов и URI</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">6</span><span class="module-title">Семантика HTTP-методов</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">7</span><span class="module-title">Статус-коды и обработка ошибок</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">8</span><span class="module-title">Версионирование API (базовое)</span><span class="module-status pending">скоро</span></li>
-    </ul>
-
-    <h2 class="level-title">Middle — спецификация и практика</h2>
-    <ul class="module-list">
-      <li><span class="module-num">9</span><span class="module-title">OpenAPI/Swagger: введение и структура</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">10</span><span class="module-title">OpenAPI: paths и операции</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">11</span><span class="module-title">OpenAPI: параметры и requestBody</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">12</span><span class="module-title">OpenAPI: components и переиспользуемые схемы</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">13</span><span class="module-title">OpenAPI: ответы, ошибки, примеры</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">14</span><span class="module-title">Моделирование данных (JSON Schema)</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">15</span><span class="module-title">Документирование API</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">16</span><span class="module-title">Валидация: параметры и ограничения</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">17</span><span class="module-title">Пагинация, фильтрация, сортировка, поиск</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">18</span><span class="module-title">Полнотекстовый поиск и Elasticsearch</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">19</span><span class="module-title">Аутентификация и авторизация (OAuth2, JWT, API Key)</span><span class="module-status pending">скоро</span></li>
-    </ul>
-
-    <h2 class="level-title">Senior — продвинутое проектирование</h2>
-    <ul class="module-list">
-      <li><span class="module-num">20</span><span class="module-title">Идемпотентность и безопасные повторы</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">21</span><span class="module-title">Кэширование (ETag, Cache-Control)</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">22</span><span class="module-title">Долгие операции и асинхронные паттерны</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">23</span><span class="module-title">Webhooks и event-driven</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">24</span><span class="module-title">gRPC и Protobuf</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">25</span><span class="module-title">Асинхронные API и AsyncAPI (брокеры сообщений)</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">26</span><span class="module-title">Версионирование и обратная совместимость (углублённо)</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">27</span><span class="module-title">Безопасность API (углублённо)</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">28</span><span class="module-title">Производительность и наблюдаемость</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">29</span><span class="module-title">GraphQL (обзор)</span><span class="module-status pending">скоро</span></li>
-      <li><span class="module-num">30</span><span class="module-title">Управление жизненным циклом API и governance</span><span class="module-status pending">скоро</span></li>
-    </ul>
-
-    <h2 class="level-title">Сквозной проект</h2>
-    <ul class="module-list">
-      <li><span class="module-num">★</span><span class="module-title">Проектируем API от ТЗ до готовой спецификации</span><span class="module-status pending">скоро</span></li>
-    </ul>
+    <div id="modules"></div>
   </div>
 
   <footer class="footer">
     Курс «Проектирование API для системного аналитика» · <a href="SOURCES.md">Источники</a>
   </footer>
+
+  <script src="site/course-data.js"></script>
+  <script>
+    (function () {
+      function h(tag, attrs, children) {
+        var n = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach(function (k) {
+          if (k === "class") n.className = attrs[k];
+          else if (k === "text") n.textContent = attrs[k];
+          else n.setAttribute(k, attrs[k]);
+        });
+        (children || []).forEach(function (c) { if (c != null) n.appendChild(c); });
+        return n;
+      }
+
+      function render() {
+        var wrap = document.getElementById("modules");
+        wrap.innerHTML = "";
+
+        var total = COURSE.modules.length;
+        var done = Progress.doneCount();
+        var pct = Math.round(done / total * 100);
+        document.getElementById("overall-bar").style.width = pct + "%";
+        document.getElementById("overall-label").textContent = "Пройдено " + done + " из " + total + " модулей (" + pct + "%)";
+
+        var next = Progress.nextUp();
+        var cont = document.getElementById("continue-line");
+        cont.innerHTML = "";
+        if (next) {
+          cont.appendChild(h("span", { text: "Продолжить: " }));
+          if (next.ready) {
+            cont.appendChild(h("a", { href: "module.html?m=" + next.path, text: "Модуль " + next.n + ". " + next.title }));
+          } else {
+            cont.appendChild(h("span", { class: "muted", text: "Модуль " + next.n + " (ещё в разработке)" }));
+          }
+        } else {
+          cont.appendChild(h("span", { text: "🎉 Все модули пройдены!" }));
+        }
+
+        var levels = ["junior", "middle", "senior"];
+        levels.forEach(function (lv) {
+          var mods = COURSE.modules.filter(function (m) { return m.level === lv; });
+          wrap.appendChild(h("h2", { class: "level-title", text: COURSE.levels[lv] }));
+          var ul = h("ul", { class: "module-list" });
+          mods.forEach(function (m) {
+            var li = h("li");
+            li.appendChild(h("span", { class: "module-num", text: String(m.n) }));
+            var title = h("span", { class: "module-title" });
+            if (m.ready) {
+              title.appendChild(h("a", { href: "module.html?m=" + m.path, text: m.title }));
+            } else {
+              title.appendChild(h("span", { text: m.title }));
+            }
+            li.appendChild(title);
+            var st = h("span", { class: "module-status" });
+            if (Progress.moduleDone(m.path)) {
+              st.textContent = "✓ пройден";
+              st.className = "module-status done";
+            } else if (m.ready) {
+              st.textContent = "доступен";
+              st.className = "module-status";
+            } else {
+              st.textContent = "скоро";
+              st.className = "module-status pending";
+            }
+            li.appendChild(st);
+            ul.appendChild(li);
+          });
+          wrap.appendChild(ul);
+        });
+      }
+
+      document.getElementById("reset-progress").addEventListener("click", function () {
+        if (confirm("Сбросить весь прогресс курса?")) {
+          Object.keys(localStorage).forEach(function (k) {
+            if (k.indexOf("course:") === 0) localStorage.removeItem(k);
+          });
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
 </body>
 </html>

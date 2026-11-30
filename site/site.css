@@ -149,3 +149,57 @@ a:hover { text-decoration: underline; }
 /* Вариации */
 .variation h3 { margin-bottom: 4px; }
 .cell-answer { color: var(--muted); font-weight: 700; text-align: center; }
+
+/* Упражнения (выбор ответа) */
+.ex-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.ex-item:last-child { border-bottom: none; }
+.ex-question { font-weight: 600; margin-bottom: 8px; }
+
+/* Навигация модуля */
+.module-nav {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.nav-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.nav-center { flex: 1; justify-content: center; }
+.nav-right { justify-content: flex-end; }
+.module-nav .btn { white-space: normal; text-align: left; max-width: 380px; }
+.btn-done { background: #e7f6ee; color: var(--done); border-color: #b7e3c8; }
+
+/* Кейсы «найди ошибку» */
+.case-card .code-block {
+  background: var(--code-bg); color: var(--code-text); border-radius: 8px;
+  padding: 8px 0; margin: 12px 0; font-family: Consolas, "Courier New", monospace; font-size: 0.9rem;
+}
+.code-line { display: flex; cursor: pointer; padding: 1px 12px; }
+.code-line:hover { background: rgba(255,255,255,0.08); }
+.code-num { color: #64748b; min-width: 40px; text-align: right; padding-right: 14px; user-select: none; flex: none; }
+.code-text { white-space: pre-wrap; word-break: break-word; }
+.code-line.suspect { background: rgba(230, 190, 80, 0.25); }
+.code-line.suspect .code-num { color: #e6be50; }
+.code-line.found { background: rgba(46, 160, 90, 0.35); }
+.code-line.found .code-num { color: #2ea05a; }
+.code-line.missed { background: rgba(192, 57, 43, 0.4); }
+.code-line.missed .code-num { color: #ff8a80; }
+.code-line.false-positive { background: rgba(230, 126, 34, 0.35); }
+.code-line.false-positive .code-num { color: #f0a35e; }
+.case-note { padding: 10px 14px; border-radius: 8px; margin: 8px 0; font-size: 0.92rem; }
+.case-note.correct { background: #e7f6ee; border-left: 4px solid var(--done); }
+.case-note.missed { background: #fdecea; border-left: 4px solid #c0392b; }
+
+/* Флеш-карточки */
+.flashcard {
+  position: relative; max-width: 560px; min-height: 220px; margin: 16px 0; cursor: pointer;
+  perspective: 1000px;
+}
+.flash-front, .flash-back {
+  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px; font-size: 1.2rem;
+  transition: transform 0.4s;
+}
+.flash-front { background: var(--surface); color: var(--accent); font-weight: 700; }
+.flash-back { background: var(--accent); color: #fff; transform: rotateY(180deg); }
+.flashcard.flipped .flash-front { transform: rotateY(180deg); }
+.flashcard.flipped .flash-back { transform: rotateY(0deg); }
+.flash-hint { color: var(--muted); font-size: 0.85rem; }

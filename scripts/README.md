@@ -10,6 +10,17 @@ python scripts/serve.py
 # открой http://localhost:8000
 ```
 
+## `mock.py` — mock-сервер по OpenAPI
+
+Поднимает живой мок по спецификации (генерирует ответы из `example`/схемы):
+
+```powershell
+python scripts/mock.py path/to/openapi.yaml
+# → http://localhost:9000, список эндпоинтов: GET /_endpoints
+```
+
+Зависимость: `pip install pyyaml` (для YAML-спецификаций; JSON работает без него).
+
 ## `generate_tasks.py` — генератор практических заданий
 
 Скрипт создаёт рандомизированные практические задания по темам курса — чтобы можно

@@ -11,9 +11,12 @@
     <a class="brand" href="index.html">Проектирование API для системного аналитика</a>
     <span class="crumb" id="module-title">Модуль</span>
     <span class="spacer"></span>
+    <a href="editor.html">Редактор OpenAPI</a>
     <a href="PLAN.md">План курса</a>
     <a href="SOURCES.md">Источники</a>
   </header>
+
+  <div class="module-nav" id="module-nav"></div>
 
   <div class="container">
     <div class="tabs" id="tabs"></div>
@@ -30,10 +33,19 @@
       </section>
       <section id="tab-quiz" class="tab-content">
         <h2>Тест</h2>
-        <p>Выбирай ответ, затем нажми «Проверить ответы».</p>
+        <p>Выбирай ответ, затем нажми «Проверить ответы». Результат сохранится в прогрессе.</p>
       </section>
       <section id="tab-variations" class="tab-content">
-        <h2>Вариации заданий</h2>
+        <h2>Упражнения</h2>
+        <p>Выбирай вариант ответа — проверка мгновенная. Кнопка выше — новая случайная выборка.</p>
+      </section>
+      <section id="tab-cases" class="tab-content">
+        <h2>Кейсы «найди ошибку»</h2>
+        <p>Кликай по строкам, где есть ошибка, затем нажми «Проверить».</p>
+      </section>
+      <section id="tab-cards" class="tab-content">
+        <h2>Карточки терминов</h2>
+        <p>Кликни по карточке, чтобы перевернуть. Кнопками листай и перемешивай.</p>
       </section>
     </main>
   </div>
@@ -43,6 +55,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="site/course-data.js"></script>
   <script src="site/site.js"></script>
 </body>
 </html>

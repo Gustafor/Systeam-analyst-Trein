@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Редактор OpenAPI · Курс API</title>
+  <link rel="stylesheet" href="site/site.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
+  <style>
+    .editor-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+    @media (max-width: 900px) { .editor-layout { grid-template-columns: 1fr; } }
+    .editor-pane, .preview-pane { min-width: 0; }
+    .CodeMirror { height: 70vh; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+    .editor-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .status-ok { color: var(--done); font-weight: 600; }
+    .status-err { color: #c0392b; font-weight: 600; }
+    .validation { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-top: 12px; }
+    .validation ul { margin: 8px 0 0; padding-left: 20px; }
+    .swagger-wrap { background: #fff; border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; padding: 8px; min-height: 200px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Проектирование API для системного аналитика</a>
+    <span class="crumb">Редактор OpenAPI</span>
+    <span class="spacer"></span>
+    <a href="PLAN.md">План курса</a>
+    <a href="SOURCES.md">Источники</a>
+  </header>
+
+  <div class="container">
+    <h2>Редактор OpenAPI</h2>
+    <p class="muted">
+      Пиши спецификацию слева — справа увидишь документацию и ошибки валидации.
+      Предпросмотр обновляется автоматически. Готовую спецификацию можно скачать и
+      поднять как mock-сервер: <code>python scripts/mock.py spec.yaml</code>.
+    </p>
+
+    <div class="editor-toolbar">
+      <button class="btn btn-primary" id="btn-update">Обновить предпросмотр</button>
+      <button class="btn" id="btn-download">Скачать spec.yaml</button>
+      <button class="btn" id="btn-clear">Очистить</button>
+      <span id="status"></span>
+    </div>
+
+    <div class="editor-layout">
+      <div class="editor-pane">
+        <textarea id="editor"></textarea>
+      </div>
+      <div class="preview-pane">
+        <div class="validation" id="validation"><p class="muted">Ошибок нет.</p></div>
+        <div class="swagger-wrap" id="swagger"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    Курс «Проектирование API для системного аналитика» · <a href="index.html">На главную</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/yaml/yaml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+
+  <script>
+    (function () {
+      var DEFAULT = "openapi: 3.1.0\n" +
+        "info:\n" +
+        "  title: Мой API\n" +
+        "  version: 1.0.0\n" +
+        "  description: Описание API\n" +
+        "servers:\n" +
+        "  - url: http://localhost:9000\n" +
+        "paths:\n" +
+        "  /orders:\n" +
+        "    get:\n" +
+        "      summary: Список заказов\n" +
+        "      responses:\n" +
+        "        '200':\n" +
+        "          description: OK\n" +
+        "components:\n" +
+        "  schemas: {}\n";
+
+      var STORAGE_KEY = "course:editor:spec";
+      var editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
+        mode: "yaml",
+        lineNumbers: true,
+        lineWrapping: true,
+        theme: "default",
+        value: localStorage.getItem(STORAGE_KEY) || DEFAULT,
+      });
+
+      function validate(spec) {
+        var errors = [];
+        if (!spec || typeof spec !== "object") { errors.push("Спецификация пуста или не является объектом."); return errors; }
+        if (!spec.openapi) errors.push("Отсутствует обязательное поле `openapi`.");
+        else if (typeof spec.openapi !== "string" || !/^3\./.test(spec.openapi)) errors.push("Поле `openapi` должно быть строкой вида `3.x.x`.");
+        if (!spec.info) errors.push("Отсутствует обязательный объект `info`.");
+        else {
+          if (!spec.info.title) errors.push("В `info` отсутствует `title`.");
+          if (!spec.info.version) errors.push("В `info` отсутствует `version`.");
+        }
+        if (spec.paths !== undefined) {
+          if (typeof spec.paths !== "object" || spec.paths === null) errors.push("`paths` должно быть объектом.");
+          else {
+            var count = 0;
+            Object.keys(spec.paths).forEach(function (p) {
+              var item = spec.paths[p];
+              if (item && typeof item === "object") {
+                ["get", "post", "put", "patch", "delete"].forEach(function (m) {
+                  if (item[m]) {
+                    count++;
+                    if (!item[m].responses) errors.push("Операция " + m.toUpperCase() + " " + p + ": нет `responses`.");
+                  }
+                });
+              }
+            });
+            if (count === 0) errors.push("В `paths` нет ни одной операции.");
+          }
+        } else {
+          errors.push("Отсутствует `paths` (ожидается описание эндпоинтов).");
+        }
+        return errors;
+      }
+
+      function renderValidation(errors) {
+        var box = document.getElementById("validation");
+        box.innerHTML = "";
+        var st = document.getElementById("status");
+        if (errors.length === 0) {
+          box.appendChild(document.createTextNode(""));
+          var ok = document.createElement("p");
+          ok.className = "status-ok";
+          ok.textContent = "✓ Спецификация валидна.";
+          box.appendChild(ok);
+          st.textContent = "";
+          st.className = "status-ok";
+        } else {
+          var h = document.createElement("p");
+          h.className = "status-err";
+          h.textContent = "Найдено ошибок: " + errors.length;
+          box.appendChild(h);
+          var ul = document.createElement("ul");
+          errors.forEach(function (e) { var li = document.createElement("li"); li.textContent = e; ul.appendChild(li); });
+          box.appendChild(ul);
+          st.textContent = "Ошибок: " + errors.length;
+          st.className = "status-err";
+        }
+      }
+
+      function renderSwagger(spec) {
+        var box = document.getElementById("swagger");
+        box.innerHTML = "";
+        if (!spec || typeof spec !== "object") return;
+        try {
+          SwaggerUIBundle({ spec: spec, dom_id: "#swagger", deepLinking: true, docExpansion: "list" });
+        } catch (e) {
+          box.appendChild(document.createTextNode(""));
+          var p = document.createElement("p");
+          p.className = "status-err";
+          p.textContent = "Не удалось отрисовать предпросмотр: " + e.message;
+          box.appendChild(p);
+        }
+      }
+
+      function update() {
+        var text = editor.getValue();
+        localStorage.setItem(STORAGE_KEY, text);
+        var spec = null, errors = [];
+        try {
+          spec = jsyaml.load(text);
+        } catch (e) {
+          errors.push("Ошибка YAML: " + e.message);
+        }
+        if (spec !== null && spec !== undefined) {
+          errors = validate(spec);
+        }
+        renderValidation(errors);
+        if (errors.length === 0 && spec) renderSwagger(spec);
+        else document.getElementById("swagger").innerHTML = "";
+      }
+
+      var timer = null;
+      editor.on("change", function () {
+        clearTimeout(timer);
+        timer = setTimeout(update, 600);
+      });
+
+      document.getElementById("btn-update").addEventListener("click", update);
+      document.getElementById("btn-clear").addEventListener("click", function () {
+        editor.setValue("");
+        editor.focus();
+      });
+      document.getElementById("btn-download").addEventListener("click", function () {
+        var blob = new Blob([editor.getValue()], { type: "text/yaml" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "openapi.yaml";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      update();
+    })();
+  </script>
+</body>
+</html>
