@@ -136,6 +136,64 @@ API (спецификация), а потом пишется код**.
 | **Требования к безопасности** | Авторизация, rate limiting | Модули 19, 27 |
 | **Checklist ревью** | Критерии приёмки API | Модуль 30 |
 
+### Пример: как выглядит результат работы аналитика
+
+Чтобы с первого модуля был ориентир, вот крошечный фрагмент того, что ты научишься
+создавать к концу курса. Это спецификация OpenAPI для одной операции:
+
+```yaml
+openapi: 3.1.0
+info:
+  title: Заказы
+  version: 1.0.0
+paths:
+  /orders/{id}:
+    get:
+      summary: Получить заказ
+      operationId: getOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Заказ найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Заказ не найден
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, status, total]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [new, processing, shipped, delivered, canceled]
+        total:
+          type: integer
+          description: Сумма заказа в копейках
+```
+
+Заметь, что здесь уже видны решения аналитика:
+
+- ресурс `orders` и операция `getOrder`;
+- поле `total` — **целое число в копейках**, а не дробное;
+- `status` — **закрытый набор** через `enum`;
+- явно описана ошибка `404`.
+
+Всему этому научимся по ходу курса — от HTTP (модуль 2) до полной спецификации
+(модули 9–13).
+
 > **Ключевой сдвиг мышления:** аналитик, который умеет проектировать API, передаёт
 > разработке **не «хотелки» текстом, а формальный контракт** — спецификацию, по которой
 > можно работать без уточнений.
