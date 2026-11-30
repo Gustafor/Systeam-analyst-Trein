@@ -1,4 +1,13 @@
-# Переиспользуемая схема ошибки (стиль Problem Details / RFC 7807)
+# Переиспользуемая схема ошибки (единый формат)
+#
+# Это практический «плоский» формат ошибки с машиночитаемым кодом `code`.
+# Он удобен, когда клиенту важно ветвить логику по строковому коду ошибки.
+#
+# ПРИМЕЧАНИЕ ОБ ИСТОЧНИКАХ: RFC 7807 (Problem Details for HTTP APIs) определяет
+# ДРУГИЕ стандартные поля: type, title, status, detail, instance. Наш `code`/`message`
+# — распространённое расширение, но НЕ является RFC 7807. Если нужна строгая
+# совместимость с RFC 7807, используй схему `ProblemDetails` ниже.
+#
 # Подключается в спецификации через $ref:
 #   components:
 #     responses:
@@ -52,3 +61,42 @@ ErrorDetail:
       type: string
       description: Человекочитаемое пояснение
       example: Некорректный формат email
+
+# --- RFC 7807 (Problem Details) — строгая совместимость ---------------------
+# Стандартные поля: type (URI типа проблемы), title (краткое название),
+# status (HTTP-код), detail (подробности), instance (URI конкретного экземпляра).
+# Допускаются пользовательские extension-поля (например, machineCode, traceId).
+
+ProblemDetails:
+  type: object
+  required:
+    - type
+    - title
+    - status
+  properties:
+    type:
+      type: string
+      format: uri
+      description: URI, идентифицирующий тип проблемы
+      example: https://api.example.com/problems/order-not-found
+    title:
+      type: string
+      description: Краткое человекочитаемое название проблемы
+      example: Заказ не найден
+    status:
+      type: integer
+      description: HTTP-код статуса
+      example: 404
+    detail:
+      type: string
+      description: Человекочитаемое пояснение для данного экземпляра
+      example: Заказ с указанным id не существует
+    instance:
+      type: string
+      format: uri
+      description: URI, указывающий на конкретный экземпляр ошибки
+      example: /orders/3fa85f64-5717-4562-b3fc-2c963f66afa6
+    machineCode:
+      type: string
+      description: Расширение: машиночитаемый код (не из RFC 7807)
+      example: ORDER_NOT_FOUND

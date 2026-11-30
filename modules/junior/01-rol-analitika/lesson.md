@@ -237,3 +237,13 @@ components:
 
 В модуле 2 разберём HTTP — язык, на котором «говорят» все REST API. Без него невозможно
 читать и писать спецификации.
+
+---
+
+### Источники
+
+- RFC 9110 (HTTP Semantics), RFC 7807 (Problem Details) — базовые нормативные документы.
+- Roy T. Fielding, диссертация (2000) — первоисточник REST.
+- Martin Fowler, Richardson Maturity Model — модель зрелости REST API.
+
+Полный список первоисточников — в [SOURCES.md](../../../SOURCES.md).

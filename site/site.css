@@ -1,0 +1,97 @@
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --text: #1f2733;
+  --muted: #5b6572;
+  --accent: #1a3a5c;
+  --accent-2: #2e6da4;
+  --border: #e3e8ef;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+  --done: #1a7f4b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.6;
+}
+
+a { color: var(--accent-2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Шапка */
+.site-header {
+  background: var(--accent);
+  color: #fff;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.site-header a { color: #fff; }
+.site-header .brand { font-size: 1.15rem; font-weight: 600; }
+.site-header .crumb { opacity: 0.85; font-size: 0.9rem; }
+.site-header .spacer { flex: 1; }
+
+.container { max-width: 1080px; margin: 0 auto; padding: 24px; }
+
+/* Hero на главной */
+.hero { background: linear-gradient(135deg, #1a3a5c 0%, #2e6da4 100%); color: #fff; padding: 48px 24px; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; }
+.hero p { margin: 0; opacity: 0.9; max-width: 720px; }
+.hero .badges { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+.badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; }
+
+/* Карточки */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+.card h2, .card h3 { margin-top: 0; color: var(--accent); }
+
+/* Списки модулей */
+.module-list { list-style: none; padding: 0; margin: 0; }
+.module-list li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+.module-list li:last-child { border-bottom: none; }
+.module-num { font-weight: 700; color: var(--accent); min-width: 44px; }
+.module-title { flex: 1; }
+.module-status { font-size: 0.8rem; }
+.module-status.done { color: var(--done); font-weight: 600; }
+.module-status.pending { color: var(--muted); }
+
+.level-title { color: var(--accent); margin: 28px 0 8px; font-size: 1.3rem; }
+
+/* Табы */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; border-bottom: 1px solid var(--border); }
+.tabs button {
+  background: none; border: none; cursor: pointer; font-size: 0.95rem;
+  padding: 10px 16px; color: var(--muted); border-bottom: 3px solid transparent;
+}
+.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Контент */
+.content { max-width: 860px; }
+.content h1 { font-size: 1.7rem; color: var(--accent); }
+.content h2 { font-size: 1.4rem; color: var(--accent); margin-top: 1.6em; }
+.content h3 { font-size: 1.15rem; color: var(--accent); margin-top: 1.4em; }
+.content table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.92rem; }
+.content th, .content td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; vertical-align: top; }
+.content th { background: #eef2f7; color: var(--accent); }
+.content blockquote { border-left: 4px solid var(--accent-2); margin: 16px 0; padding: 4px 0 4px 16px; color: var(--muted); background: #f0f4f9; border-radius: 0 6px 6px 0; }
+.content code { background: #eef2f7; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+.content pre { background: var(--code-bg); color: var(--code-text); padding: 16px; border-radius: 8px; overflow-x: auto; }
+.content pre code { background: none; color: inherit; padding: 0; }
+.content hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+.content details { background: #f0f4f9; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.content details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+
+/* Слайды (iframe) */
+.slides-frame { width: 100%; height: 600px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.slides-open { display: inline-block; margin-top: 8px; font-size: 0.9rem; }
+
+.footer { text-align: center; color: var(--muted); padding: 24px; font-size: 0.85rem; }

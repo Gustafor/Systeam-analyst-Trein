@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Проектирование API для системного аналитика</title>
+  <link rel="stylesheet" href="site/site.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Проектирование API для системного аналитика</a>
+    <span class="spacer"></span>
+    <a href="PLAN.md">План курса</a>
+    <a href="SOURCES.md">Источники</a>
+  </header>
+
+  <section class="hero">
+    <h1>Проектирование API для системного аналитика</h1>
+    <p>
+      Личный курс для системного аналитика: от фундамента HTTP и REST до проектирования
+      надёжных API уровня Senior. REST, OpenAPI, gRPC, асинхронные API, Elasticsearch.
+    </p>
+    <div class="badges">
+      <span class="badge">30 модулей + сквозной проект</span>
+      <span class="badge">Junior → Middle → Senior</span>
+      <span class="badge">Задания + решения + тесты + кейсы</span>
+      <span class="badge">Swagger Editor + Postman</span>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="card">
+      <h3>Как устроен курс</h3>
+      <p>
+        Каждый модуль содержит урок, встроенную презентацию, практические задания с
+        решениями, тест и вариации заданий. Начни с модуля 1 и иди последовательно.
+      </p>
+      <p>
+        Как запустить сайт локально — см. <a href="README.md">README</a>.
+        Детальный учебный план — <a href="PLAN.md">PLAN.md</a>.
+      </p>
+    </div>
+
+    <h2 class="level-title">Junior — фундамент</h2>
+    <ul class="module-list">
+      <li><span class="module-num">1</span><span class="module-title"><a href="module.html?m=junior/01-rol-analitika">Роль системного аналитика в проектировании API</a></span><span class="module-status done">готово</span></li>
+      <li><span class="module-num">2</span><span class="module-title">HTTP для аналитика: методы, статусы, заголовки, URL</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">3</span><span class="module-title">Форматы данных: JSON, XML, сериализация</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">4</span><span class="module-title">REST-стиль: ресурсы, stateless, HATEOAS</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">5</span><span class="module-title">Проектирование ресурсов и URI</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">6</span><span class="module-title">Семантика HTTP-методов</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">7</span><span class="module-title">Статус-коды и обработка ошибок</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">8</span><span class="module-title">Версионирование API (базовое)</span><span class="module-status pending">скоро</span></li>
+    </ul>
+
+    <h2 class="level-title">Middle — спецификация и практика</h2>
+    <ul class="module-list">
+      <li><span class="module-num">9</span><span class="module-title">OpenAPI/Swagger: введение и структура</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">10</span><span class="module-title">OpenAPI: paths и операции</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">11</span><span class="module-title">OpenAPI: параметры и requestBody</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">12</span><span class="module-title">OpenAPI: components и переиспользуемые схемы</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">13</span><span class="module-title">OpenAPI: ответы, ошибки, примеры</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">14</span><span class="module-title">Моделирование данных (JSON Schema)</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">15</span><span class="module-title">Документирование API</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">16</span><span class="module-title">Валидация: параметры и ограничения</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">17</span><span class="module-title">Пагинация, фильтрация, сортировка, поиск</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">18</span><span class="module-title">Полнотекстовый поиск и Elasticsearch</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">19</span><span class="module-title">Аутентификация и авторизация (OAuth2, JWT, API Key)</span><span class="module-status pending">скоро</span></li>
+    </ul>
+
+    <h2 class="level-title">Senior — продвинутое проектирование</h2>
+    <ul class="module-list">
+      <li><span class="module-num">20</span><span class="module-title">Идемпотентность и безопасные повторы</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">21</span><span class="module-title">Кэширование (ETag, Cache-Control)</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">22</span><span class="module-title">Долгие операции и асинхронные паттерны</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">23</span><span class="module-title">Webhooks и event-driven</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">24</span><span class="module-title">gRPC и Protobuf</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">25</span><span class="module-title">Асинхронные API и AsyncAPI (брокеры сообщений)</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">26</span><span class="module-title">Версионирование и обратная совместимость (углублённо)</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">27</span><span class="module-title">Безопасность API (углублённо)</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">28</span><span class="module-title">Производительность и наблюдаемость</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">29</span><span class="module-title">GraphQL (обзор)</span><span class="module-status pending">скоро</span></li>
+      <li><span class="module-num">30</span><span class="module-title">Управление жизненным циклом API и governance</span><span class="module-status pending">скоро</span></li>
+    </ul>
+
+    <h2 class="level-title">Сквозной проект</h2>
+    <ul class="module-list">
+      <li><span class="module-num">★</span><span class="module-title">Проектируем API от ТЗ до готовой спецификации</span><span class="module-status pending">скоро</span></li>
+    </ul>
+  </div>
+
+  <footer class="footer">
+    Курс «Проектирование API для системного аналитика» · <a href="SOURCES.md">Источники</a>
+  </footer>
+</body>
+</html>
