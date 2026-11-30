@@ -218,3 +218,48 @@ a:hover { text-decoration: underline; }
 .btn-dont { background: #fdecea; color: #c0392b; border-color: #f5c6c0; }
 .btn-dont:hover { background: #fadbd8; }
 .done-screen { text-align: center; padding: 32px 24px; }
+
+/* Поле ответа в заданиях */
+.task-answer {
+  display: block; width: 100%; min-height: 90px; margin: 10px 0;
+  padding: 12px 14px; font: inherit; font-size: 0.95rem; line-height: 1.5;
+  border: 1px solid var(--border); border-radius: 8px; resize: vertical;
+  background: #fbfcfe; color: var(--text);
+}
+.task-answer:focus { outline: none; border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(46,109,164,0.12); }
+
+/* Кейсы: сетка-соты + модалка */
+.case-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 8px; }
+.case-tile {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  display: flex; flex-direction: column; gap: 8px; min-height: 130px;
+}
+.case-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(26,58,92,0.12); border-color: var(--accent-2); }
+.case-tile-title { font-weight: 700; color: var(--accent); font-size: 1.02rem; }
+.case-tile-meta { color: var(--accent-2); font-size: 0.85rem; font-weight: 600; }
+.case-tile-hint { margin-top: auto; color: var(--muted); font-size: 0.8rem; }
+
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+  display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+}
+.modal {
+  background: var(--bg); border-radius: 14px; width: 100%; max-width: 780px;
+  max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.modal-head h3 { margin: 0; color: var(--accent); }
+.modal-close { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); padding: 4px 10px; border-radius: 8px; }
+.modal-close:hover { background: #eef2f7; color: var(--text); }
+.modal-body { padding: 16px 20px 20px; overflow-y: auto; }
+
+/* Флеш-карточки: улучшенный вид (перекрывает базовые стили) */
+.flashcard { max-width: 640px; min-height: 260px; margin: 18px auto; perspective: 1200px; }
+.flash-front, .flash-back {
+  border-radius: 18px; padding: 32px; font-size: 1.25rem;
+  transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+}
+.flash-front { border: 2px solid var(--border); box-shadow: 0 6px 18px rgba(26,58,92,0.08); }
+.flash-back { background: linear-gradient(135deg, #1a3a5c 0%, #2e6da4 100%); border: none; box-shadow: 0 10px 24px rgba(26,58,92,0.25); }

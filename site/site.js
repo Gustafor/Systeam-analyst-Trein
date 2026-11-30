@@ -55,7 +55,6 @@
     { id: "slides", label: "Презентация", type: "slides" },
     { id: "tasks", label: "Задания", type: "tasks" },
     { id: "quiz", label: "Тест", type: "quiz" },
-    { id: "variations", label: "Упражнения", type: "variations" },
     { id: "cases", label: "Кейсы", type: "cases" },
     { id: "cards", label: "Карточки", type: "cards" },
   ];
@@ -138,8 +137,18 @@
   // --- Урок -----------------------------------------------------------------
 
   function loadLesson() {
+    var el = document.getElementById("tab-lesson");
+    el.innerHTML = "";
     fetchFile("lesson.md").then(function (text) {
-      markdownInto(document.getElementById("tab-lesson"), text);
+      var lessonDiv = h("div");
+      markdownInto(lessonDiv, text);
+      el.appendChild(lessonDiv);
+      el.appendChild(h("hr"));
+      el.appendChild(h("h2", { text: "Проверь себя" }));
+      el.appendChild(h("p", { class: "muted", text: "Интерактивные вопросы по теме урока. Выбирай вариант — проверка мгновенная." }));
+      var ex = h("div", { id: "lesson-exercises" });
+      el.appendChild(ex);
+      loadVariations(ex);
     }).catch(function () {});
   }
 
@@ -215,14 +224,20 @@
         markdownInto(body, task.body);
         card.appendChild(body);
 
+        var answerKey = "course:taskanswer:" + m + ":" + task.n;
+        var ta = h("textarea", { class: "task-answer", placeholder: "Напиши своё решение здесь, своими словами…" });
+        ta.value = localStorage.getItem(answerKey) || "";
+        ta.addEventListener("input", function () { localStorage.setItem(answerKey, ta.value); });
+        card.appendChild(ta);
+
         if (solMap[task.n]) {
-          var reveal = h("button", { class: "btn btn-reveal", text: "Показать решение" });
+          var reveal = h("button", { class: "btn btn-reveal", text: "Показать эталонное решение" });
           var sol = h("div", { class: "solution", style: "display:none" });
           markdownInto(sol, solMap[task.n]);
           reveal.addEventListener("click", function () {
             var open = sol.style.display !== "none";
             sol.style.display = open ? "none" : "block";
-            reveal.textContent = open ? "Показать решение" : "Скрыть решение";
+            reveal.textContent = open ? "Скрыть эталонное решение" : "Показать эталонное решение";
           });
           card.appendChild(reveal);
           card.appendChild(sol);
@@ -349,13 +364,14 @@
     var regen = h("button", { class: "btn btn-primary", text: "↻ Сгенерировать новые варианты" });
     regen.addEventListener("click", function () { renderVariations(pools, wrap); });
     var top = h("div", { class: "quiz-toolbar" });
+    var scoreEl = h("span", { class: "score" });
     top.appendChild(regen);
-    top.appendChild(h("span", { class: "score", id: "ex-score" }));
+    top.appendChild(scoreEl);
     wrap.appendChild(top);
 
     var total = 0, correct = 0, answered = 0;
     function updateScore() {
-      document.getElementById("ex-score").textContent = "Правильно " + correct + " из " + answered;
+      scoreEl.textContent = "Правильно " + correct + " из " + answered;
     }
 
     pools.forEach(function (pool) {
@@ -406,10 +422,12 @@
     if (pools.length === 0) notFound(wrap, "variations.json");
   }
 
-  function loadVariations() {
+  function loadVariations(container) {
+    container = container || document.getElementById("lesson-exercises");
+    if (!container) return;
     fetchFile("variations.json").then(function (data) {
-      renderVariations(data.pools || [], document.getElementById("tab-variations"));
-    }).catch(function () { notFound(document.getElementById("tab-variations"), "variations.json"); });
+      renderVariations(data.pools || [], container);
+    }).catch(function () { notFound(container, "variations.json"); });
   }
 
   // --- Кейсы «найди ошибку» ------------------------------------------------
@@ -496,8 +514,35 @@
       var wrap = document.getElementById("tab-cases");
       wrap.innerHTML = "";
       if (!data.cases || data.cases.length === 0) { notFound(wrap, "cases.json"); return; }
-      data.cases.forEach(function (c) { renderCase(c, wrap); });
+      var grid = h("div", { class: "case-grid" });
+      data.cases.forEach(function (c) {
+        var tile = h("div", { class: "case-tile" });
+        tile.appendChild(h("div", { class: "case-tile-title", text: c.title }));
+        tile.appendChild(h("div", { class: "case-tile-meta", text: (c.errors || []).length + " ошибок" }));
+        tile.appendChild(h("div", { class: "case-tile-hint", text: "Нажми, чтобы открыть" }));
+        tile.addEventListener("click", function () { openCaseModal(c); });
+        grid.appendChild(tile);
+      });
+      wrap.appendChild(grid);
     }).catch(function () { notFound(document.getElementById("tab-cases"), "cases.json"); });
+  }
+
+  function openCaseModal(c) {
+    var overlay = h("div", { class: "modal-overlay" });
+    var modal = h("div", { class: "modal" });
+    var head = h("div", { class: "modal-head" });
+    head.appendChild(h("h3", { text: c.title }));
+    var close = h("button", { class: "modal-close", text: "✕" });
+    head.appendChild(close);
+    modal.appendChild(head);
+    var body = h("div", { class: "modal-body" });
+    renderCase(c, body);
+    modal.appendChild(body);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    function closeModal() { overlay.remove(); }
+    close.addEventListener("click", closeModal);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
   }
 
   // --- Карточки терминов ----------------------------------------------------
@@ -726,7 +771,6 @@
     loadLesson();
     loadTasks();
     loadQuiz();
-    loadVariations();
     loadCases();
     loadCards();
     activateTab("lesson");

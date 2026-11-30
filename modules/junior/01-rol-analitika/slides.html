@@ -7,32 +7,36 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/theme/white.css" id="theme" />
   <style>
-    .reveal { font-size: 30px; }
+    .reveal { font-size: 28px; }
     .reveal h1, .reveal h2, .reveal h3 { color: #1a3a5c; text-transform: none; }
-    .reveal table { font-size: 0.7em; margin: 0 auto; }
-    .reveal pre { font-size: 0.6em; box-shadow: none; }
-    .reveal .badge { display:inline-block; padding: 4px 14px; border-radius: 20px; background:#1a3a5c; color:#fff; font-size:0.55em; }
-    .reveal .note { font-size: 0.65em; color: #555; border-left: 4px solid #1a3a5c; padding-left: 16px; }
+    .reveal table { font-size: 0.72em; margin: 0 auto; }
+    .reveal pre { font-size: 0.55em; box-shadow: none; width: 100%; }
+    .reveal pre code { max-height: 480px; }
+    .reveal .note { font-size: 0.65em; color: #555; border-left: 4px solid #1a3a5c; padding-left: 16px; text-align: left; }
     .reveal section .small { font-size: 0.6em; }
+    .reveal .tag { display:inline-block; padding: 3px 12px; border-radius: 16px; background:#1a3a5c; color:#fff; font-size:0.55em; }
+    .reveal .good { color: #1a7f4b; }
+    .reveal .bad { color: #c0392b; }
+    .reveal .cols { display: flex; gap: 24px; }
+    .reveal .cols > div { flex: 1; text-align: left; }
   </style>
 </head>
 <body>
   <div class="reveal">
     <div class="slides">
 
-      <!-- Титульный -->
+      <!-- Титул -->
       <section>
-        <h2>Роль системного аналитика в проектировании API</h2>
-        <p>Модуль 1 · Уровень Junior · ~45 мин</p>
+        <h2>Роль системного аналитика<br>в проектировании API</h2>
+        <p>Модуль 1 · Junior · ~45 мин</p>
         <p class="small">Курс «Проектирование API для системного аналитика»</p>
       </section>
 
-      <!-- План модуля -->
+      <!-- План -->
       <section>
-        <h3>План модуля</h3>
-        <ol>
-          <li>Что такое API</li>
-          <li>Зачем API бизнесу</li>
+        <h3>План</h3>
+        <ol class="small" style="text-align:left">
+          <li>Что такое API и зачем он бизнесу</li>
           <li>Жизненный цикл API</li>
           <li>API-first подход</li>
           <li>Зоны ответственности ролей</li>
@@ -44,26 +48,35 @@
       <!-- Что такое API -->
       <section>
         <h3>Что такое API</h3>
-        <p><strong>API</strong> — интерфейс прикладного программирования. Это <strong>контракт</strong>,
+        <p><strong>API</strong> — интерфейс прикладного программирования: <strong>контракт</strong>,
         по которому одна программа взаимодействует с другой.</p>
-        <p class="note">Для аналитика API — это граница между системами, которую нужно
-        проектировать так же тщательно, как пользовательский интерфейс. Только
-        «пользователи» здесь — программы.</p>
+        <p class="note">Для аналитика API — это граница между системами. Её проектируют так же
+        тщательно, как пользовательский интерфейс, но «пользователи» здесь — программы.</p>
+        <p class="small">Аналогия: API — меню ресторана. Клиенту не нужно знать, как устроена
+        кухня, — достаточно контракта.</p>
       </section>
 
+      <!-- Примеры -->
       <section>
         <h3>API вокруг нас</h3>
-        <ul>
-          <li>Мобильное приложение банка → сервер</li>
-          <li>Интернет-магазин → служба доставки</li>
-          <li>Погодный виджет → метеосервис</li>
-          <li>Оплата на сайте → платёжный шлюз</li>
-        </ul>
-        <p class="note">Аналогия: API — это меню в ресторане. Клиенту не нужно знать,
-        как устроена кухня. Достаточно контракта.</p>
+        <div class="cols">
+          <div>
+            <ul class="small">
+              <li>Приложение банка → сервер</li>
+              <li>Магазин → служба доставки</li>
+              <li>Погодный виджет → метеосервис</li>
+              <li>Оплата на сайте → платёжный шлюз</li>
+            </ul>
+          </div>
+          <div>
+            <p class="small"><span class="tag">Ключевой вопрос</span></p>
+            <p class="small">Прежде чем проектировать — ответь:<br><strong>кто потребитель API
+            и зачем он ему?</strong></p>
+          </div>
+        </div>
       </section>
 
-      <!-- Зачем API бизнесу -->
+      <!-- Зачем бизнесу -->
       <section>
         <h3>Зачем API бизнесу</h3>
         <table>
@@ -72,42 +85,54 @@
           <tr><td>Партнёры</td><td>Маркетплейс открывает API продавцам</td></tr>
           <tr><td>Клиенты</td><td>Банк, магазин, такси</td></tr>
           <tr><td>Монетизация</td><td>Платёжный шлюз, метеосервис</td></tr>
-          <tr><td>Микросервисы</td><td>Каталог → корзина → заказ</td></tr>
+          <tr><td>Микросервисы</td><td>Каталог → корзина → заказ → оплата</td></tr>
         </table>
-        <p class="note">Прежде чем проектировать — ответь: кто потребитель и зачем ему API?</p>
       </section>
 
       <!-- Жизненный цикл -->
       <section>
         <h3>Жизненный цикл API</h3>
         <pre><code>Требование → Проектирование → Спецификация → Разработка
-  → Тестирование → Публикация → Сопровождение</code></pre>
-        <p class="small">Аналитик работает на ранних стадиях: требования → проектирование →
-        спецификация.</p>
+        → Тестирование → Публикация → Сопровождение</code></pre>
+        <p class="small">Аналитик активно работает на первых трёх стадиях,
+        дальше — поддерживает и уточняет контракт.</p>
+      </section>
+
+      <!-- Роль на стадиях -->
+      <section>
+        <h3>Роль аналитика на каждой стадии</h3>
+        <table>
+          <tr><th>Стадия</th><th>Что делает аналитик</th></tr>
+          <tr><td>Требование</td><td>Собирает бизнес-требования и сценарии</td></tr>
+          <tr><td>Проектирование</td><td>Ресурсы, URI, методы, ошибки, модель данных</td></tr>
+          <tr><td>Спецификация</td><td>OpenAPI + словарь данных</td></tr>
+          <tr><td>Разработка</td><td>Отвечает на вопросы, уточняет контракт</td></tr>
+          <tr><td>Сопровождение</td><td>Управляет изменениями и версиями</td></tr>
+        </table>
       </section>
 
       <!-- API-first -->
       <section>
-        <h3>API-first подход</h3>
-        <p><strong>Сначала контракт (спецификация), потом код.</strong></p>
+        <h3>API-first: контракт раньше кода</h3>
         <table>
-          <tr><th>Code-first</th><th>API-first</th></tr>
+          <tr><th>Code-first <span class="bad">✗</span></th><th>API-first <span class="good">✓</span></th></tr>
           <tr><td>Спецификация «как-нибудь потом»</td><td>Контракт согласован до кода</td></tr>
           <tr><td>Потребители ждут код</td><td>Работа идёт параллельно</td></tr>
           <tr><td>Документация устаревает</td><td>Спецификация — источник истины</td></tr>
         </table>
-        <p class="note">В API-first аналитик — автор контракта.</p>
+        <p class="note">В API-first аналитик — автор контракта. Из спецификации генерируются
+        код, тесты и документация.</p>
       </section>
 
       <!-- Зоны ответственности -->
       <section>
         <h3>Зоны ответственности</h3>
         <table>
-          <tr><th>Роль</th><th>Вопрос</th></tr>
-          <tr><td>Аналитик</td><td>Что делает API и зачем</td></tr>
-          <tr><td>Архитектор</td><td>Стиль и технологии</td></tr>
-          <tr><td>Разработчик</td><td>Как реализовать</td></tr>
-          <tr><td>QA</td><td>Соответствие контракту</td></tr>
+          <tr><th>Роль</th><th>Вопрос</th><th>Пример</th></tr>
+          <tr><td>Аналитик</td><td>Что и зачем</td><td>Какие операции, данные, ошибки</td></tr>
+          <tr><td>Архитектор</td><td>Стиль и технологии</td><td>REST или gRPC, масштабирование</td></tr>
+          <tr><td>Разработчик</td><td>Как реализовать</td><td>БД, кэш, внутренняя логика</td></tr>
+          <tr><td>QA</td><td>Соответствие</td><td>Реализация == спецификация</td></tr>
         </table>
         <p class="note">Аналитик описывает поведение и данные, а не внутреннюю реализацию.</p>
       </section>
@@ -115,9 +140,9 @@
       <!-- Артефакты -->
       <section>
         <h3>Артефакты аналитика</h3>
-        <ul>
+        <ul class="small" style="text-align:left; columns:2">
           <li>Спецификация OpenAPI</li>
-          <li>Словарь данных (data dictionary)</li>
+          <li>Словарь данных</li>
           <li>Модель данных (JSON Schema)</li>
           <li>Матрица ошибок</li>
           <li>Схема ресурсов и URI</li>
@@ -127,25 +152,41 @@
         </ul>
       </section>
 
+      <!-- Пример OpenAPI -->
+      <section>
+        <h3>Как выглядит результат (OpenAPI)</h3>
+        <pre><code>openapi: 3.1.0
+info: { title: Заказы, version: 1.0.0 }
+paths:
+  /orders/{id}:
+    get:
+      summary: Получить заказ
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Заказ найден }
+        '404': { description: Заказ не найден }</code></pre>
+        <p class="small">Здесь уже видны решения аналитика: ресурс `orders`, ошибка `404`,
+        идентификатор `uuid`. Этому учимся в модулях 5–13.</p>
+      </section>
+
       <!-- Типовые ошибки -->
       <section>
         <h3>Типовые ошибки аналитика</h3>
-        <ul>
-          <li>Писать «на пальцах» вместо спецификации</li>
-          <li>Отдавать в API структуру БД</li>
-          <li>Описывать только успешный сценарий</li>
-          <li>Не думать о потребителе</li>
-          <li>Ломать API без версии</li>
-          <li>Не согласовывать формат данных</li>
-          <li>Сваливать всё в один эндпоинт</li>
+        <ul class="small" style="text-align:left">
+          <li><span class="bad">✗</span> Писать «на пальцах» вместо спецификации</li>
+          <li><span class="bad">✗</span> Отдавать в API структуру БД</li>
+          <li><span class="bad">✗</span> Описывать только успешный сценарий</li>
+          <li><span class="bad">✗</span> Не думать о потребителе</li>
+          <li><span class="bad">✗</span> Ломать API без версии</li>
+          <li><span class="bad">✗</span> Не согласовывать формат данных (деньги, даты)</li>
         </ul>
       </section>
 
       <!-- Итог -->
       <section>
         <h3>Итог модуля</h3>
-        <p>После модуля ты умеешь:</p>
-        <ul>
+        <ul class="small" style="text-align:left">
           <li>объяснять, что такое API и зачем он бизнесу;</li>
           <li>видеть место аналитика в жизненном цикле;</li>
           <li>обосновывать API-first;</li>
@@ -153,7 +194,7 @@
           <li>называть артефакты аналитика;</li>
           <li>узнавать типовые ошибки.</li>
         </ul>
-        <p class="small">Практика: tasks.md · Решения: solutions.md · Тест: quiz.md</p>
+        <p class="small">Практика: задания · Тест: 20 вопросов · Кейсы · Карточки</p>
       </section>
 
       <section>
@@ -166,13 +207,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.js"></script>
   <script>
-    Reveal.initialize({
-      hash: true,
-      slideNumber: true,
-      transition: 'slide',
-      width: 1280,
-      height: 800
-    });
+    Reveal.initialize({ hash: true, slideNumber: true, transition: 'slide', width: 1280, height: 800 });
   </script>
 </body>
 </html>
