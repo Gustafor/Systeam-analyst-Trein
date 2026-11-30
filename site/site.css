@@ -261,5 +261,24 @@ a:hover { text-decoration: underline; }
   border-radius: 18px; padding: 32px; font-size: 1.25rem;
   transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
 }
-.flash-front { border: 2px solid var(--border); box-shadow: 0 6px 18px rgba(26,58,92,0.08); }
-.flash-back { background: linear-gradient(135deg, #1a3a5c 0%, #2e6da4 100%); border: none; box-shadow: 0 10px 24px rgba(26,58,92,0.25); }
+.flash-front { border: 2px solid #c7d2fe; box-shadow: 0 6px 18px rgba(99,102,241,0.12); }
+.flash-back { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none; box-shadow: 0 10px 26px rgba(99,102,241,0.35); }
+
+/* Карточки: прогресс, подсказка, точки */
+.card-progress { max-width: 640px; margin: 0 auto 16px; }
+.card-dots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px; }
+.card-dot { width: 12px; height: 12px; border-radius: 50%; background: #dbe1ea; transition: background 0.2s; }
+.card-dot.known { background: #6366f1; }
+.cards-queue { text-align: center; margin-top: 10px; }
+
+.flash-term { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+.flash-hint { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+.flash-front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #4338ca; }
+.flash-back { display: flex; align-items: center; justify-content: center; color: #fff; }
+
+.cards-actions { display: flex; justify-content: center; gap: 14px; margin-top: 16px; }
+.cards-actions .btn { font-size: 1.05rem; padding: 12px 26px; border-radius: 10px; }
+.btn-know { background: #34d399; color: #064e3b; border-color: #34d399; }
+.btn-know:hover { background: #10b981; }
+.btn-dont { background: #f87171; color: #7f1d1d; border-color: #f87171; }
+.btn-dont:hover { background: #ef4444; }

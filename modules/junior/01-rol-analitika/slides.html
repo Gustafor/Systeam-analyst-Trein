@@ -5,20 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Модуль 1. Роль системного аналитика в проектировании API</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/theme/white.css" id="theme" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/theme/black.css" id="theme" />
   <style>
-    .reveal { font-size: 28px; }
-    .reveal h1, .reveal h2, .reveal h3 { color: #1a3a5c; text-transform: none; }
-    .reveal table { font-size: 0.72em; margin: 0 auto; }
-    .reveal pre { font-size: 0.55em; box-shadow: none; width: 100%; }
-    .reveal pre code { max-height: 480px; }
-    .reveal .note { font-size: 0.65em; color: #555; border-left: 4px solid #1a3a5c; padding-left: 16px; text-align: left; }
-    .reveal section .small { font-size: 0.6em; }
-    .reveal .tag { display:inline-block; padding: 3px 12px; border-radius: 16px; background:#1a3a5c; color:#fff; font-size:0.55em; }
-    .reveal .good { color: #1a7f4b; }
-    .reveal .bad { color: #c0392b; }
-    .reveal .cols { display: flex; gap: 24px; }
-    .reveal .cols > div { flex: 1; text-align: left; }
+    :root {
+      --bg: #0b1220;
+      --panel: #16213a;
+      --border: #2b3a55;
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --good: #34d399;
+      --bad: #f87171;
+    }
+    .reveal { font-size: 28px; color: var(--text); }
+    .reveal .slides { text-align: left; }
+    .reveal h1, .reveal h2, .reveal h3 { color: #fff; text-transform: none; letter-spacing: -0.01em; }
+    .reveal h2 { color: var(--accent); }
+    .reveal a { color: var(--accent); }
+    .reveal .small { font-size: 0.62em; color: var(--muted); }
+    .reveal .muted { color: var(--muted); }
+    .reveal .accent { color: var(--accent); }
+    .reveal .good { color: var(--good); }
+    .reveal .bad { color: var(--bad); }
+
+    .reveal section { height: 100%; }
+
+    /* Диаграммы */
+    .flow { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 18px 0; }
+    .flow .box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; text-align: center; font-size: 0.68em; line-height: 1.35; min-width: 110px;
+    }
+    .flow .box.hl { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; color: #fff; font-weight: 700; }
+    .flow .arrow { align-self: center; color: var(--accent); font-size: 1.4em; font-weight: 700; }
+
+    .grid { display: grid; gap: 12px; margin: 16px 0; }
+    .grid.cols2 { grid-template-columns: 1fr 1fr; }
+    .grid.cols3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols4 { grid-template-columns: repeat(4, 1fr); }
+    .tile { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; font-size: 0.66em; }
+    .tile b { color: #fff; display: block; margin-bottom: 4px; }
+    .tile.hl { border-color: var(--accent); }
+    .tile.good { border-color: var(--good); }
+    .tile.bad { border-color: var(--bad); }
+
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .compare .side { border-radius: 14px; padding: 20px; font-size: 0.66em; }
+    .compare .bad { background: rgba(248,113,113,0.08); border: 1px solid var(--bad); }
+    .compare .good { background: rgba(52,211,153,0.08); border: 1px solid var(--good); }
+    .compare h4 { margin: 0 0 10px; color: #fff; }
+
+    .roles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .role { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px; font-size: 0.66em; }
+    .role b { color: #fff; }
+
+    pre { font-size: 0.52em; box-shadow: none; }
+    pre code { max-height: 460px; border-radius: 10px; }
+
+    .quiz-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; }
+    .quiz-box .q { font-size: 0.8em; color: #fff; margin-bottom: 12px; }
+    .quiz-box .opt { background: #0f1a2e; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin: 6px 0; font-size: 0.66em; }
+    .quiz-box .opt.correct { border-color: var(--good); background: rgba(52,211,153,0.1); }
+
+    .tag { display:inline-block; padding: 3px 12px; border-radius: 16px; background: rgba(56,189,248,0.15); color: var(--accent); font-size: 0.55em; margin-right: 6px; }
   </style>
 </head>
 <body>
@@ -26,179 +76,245 @@
     <div class="slides">
 
       <!-- Титул -->
-      <section>
-        <h2>Роль системного аналитика<br>в проектировании API</h2>
-        <p>Модуль 1 · Junior · ~45 мин</p>
+      <section style="text-align:center">
+        <h1 style="font-size:1.6em">Роль системного аналитика<br>в проектировании API</h1>
+        <p class="muted">Модуль 1 · Junior · ~45 мин</p>
         <p class="small">Курс «Проектирование API для системного аналитика»</p>
       </section>
 
       <!-- План -->
       <section>
-        <h3>План</h3>
-        <ol class="small" style="text-align:left">
-          <li>Что такое API и зачем он бизнесу</li>
-          <li>Жизненный цикл API</li>
-          <li>API-first подход</li>
-          <li>Зоны ответственности ролей</li>
-          <li>Артефакты аналитика</li>
-          <li>Типовые ошибки</li>
-        </ol>
+        <h2>План</h2>
+        <ul class="small" style="line-height:2">
+          <li class="fragment">Что такое API и зачем он бизнесу</li>
+          <li class="fragment">Жизненный цикл API</li>
+          <li class="fragment">API-first подход</li>
+          <li class="fragment">Зоны ответственности ролей</li>
+          <li class="fragment">Артефакты аналитика</li>
+          <li class="fragment">Типовые ошибки</li>
+        </ul>
       </section>
 
       <!-- Что такое API -->
       <section>
-        <h3>Что такое API</h3>
-        <p><strong>API</strong> — интерфейс прикладного программирования: <strong>контракт</strong>,
-        по которому одна программа взаимодействует с другой.</p>
-        <p class="note">Для аналитика API — это граница между системами. Её проектируют так же
-        тщательно, как пользовательский интерфейс, но «пользователи» здесь — программы.</p>
-        <p class="small">Аналогия: API — меню ресторана. Клиенту не нужно знать, как устроена
-        кухня, — достаточно контракта.</p>
+        <h2>Что такое API</h2>
+        <div class="flow">
+          <div class="box">Клиент<br><span class="small">приложение,<br>партнёр</span></div>
+          <div class="arrow">⇄</div>
+          <div class="box hl">API<br><span style="font-weight:400">контракт</span></div>
+          <div class="arrow">⇄</div>
+          <div class="box">Сервер<br><span class="small">логика +<br>данные</span></div>
+        </div>
+        <p class="fragment"><strong>API — контракт</strong>, по которому одна программа взаимодействует с другой.</p>
+        <p class="fragment small">Для аналитика API — граница между системами, которую проектируют так же тщательно, как UI.</p>
       </section>
 
-      <!-- Примеры -->
+      <!-- Аналогия -->
       <section>
-        <h3>API вокруг нас</h3>
-        <div class="cols">
-          <div>
-            <ul class="small">
-              <li>Приложение банка → сервер</li>
-              <li>Магазин → служба доставки</li>
-              <li>Погодный виджет → метеосервис</li>
-              <li>Оплата на сайте → платёжный шлюз</li>
-            </ul>
-          </div>
-          <div>
-            <p class="small"><span class="tag">Ключевой вопрос</span></p>
-            <p class="small">Прежде чем проектировать — ответь:<br><strong>кто потребитель API
-            и зачем он ему?</strong></p>
-          </div>
+        <h2>Аналогия</h2>
+        <div class="grid cols2">
+          <div class="tile"><b>Ресторан</b>Клиенту достаточно меню — не нужно знать, как устроена кухня.</div>
+          <div class="tile hl"><b>API</b>Потребителю достаточно контракта — не нужно знать внутреннюю реализацию.</div>
         </div>
+        <p class="fragment small">«Меню» = методы, «блюда» = ресурсы, «что принесут» = формат ответа.</p>
+      </section>
+
+      <!-- API вокруг нас -->
+      <section>
+        <h2>API вокруг нас</h2>
+        <div class="grid cols2">
+          <div class="tile">📱 Приложение банка → сервер</div>
+          <div class="tile">🛒 Магазин → служба доставки</div>
+          <div class="tile">🌤 Погодный виджет → метеосервис</div>
+          <div class="tile">💳 Оплата на сайте → платёжный шлюз</div>
+        </div>
+        <p class="fragment small">Ключевой вопрос перед проектированием: <strong class="accent">кто потребитель API и зачем он ему?</strong></p>
       </section>
 
       <!-- Зачем бизнесу -->
       <section>
-        <h3>Зачем API бизнесу</h3>
-        <table>
-          <tr><th>Направление</th><th>Пример</th></tr>
-          <tr><td>Интеграции</td><td>CRM ↔ склад ↔ доставка</td></tr>
-          <tr><td>Партнёры</td><td>Маркетплейс открывает API продавцам</td></tr>
-          <tr><td>Клиенты</td><td>Банк, магазин, такси</td></tr>
-          <tr><td>Монетизация</td><td>Платёжный шлюз, метеосервис</td></tr>
-          <tr><td>Микросервисы</td><td>Каталог → корзина → заказ → оплата</td></tr>
-        </table>
+        <h2>Зачем API бизнесу</h2>
+        <div class="grid cols3">
+          <div class="tile"><b>Интеграции</b>CRM ↔ склад ↔ доставка</div>
+          <div class="tile"><b>Партнёры</b>Маркетплейс открывает API продавцам</div>
+          <div class="tile"><b>Клиенты</b>Банк, магазин, такси</div>
+          <div class="tile"><b>Монетизация</b>Платёжный шлюз, метеосервис</div>
+          <div class="tile"><b>Микросервисы</b>Каталог → корзина → заказ</div>
+          <div class="tile"><b>Автоматизация</b>CI/CD, отчёты</div>
+        </div>
       </section>
 
       <!-- Жизненный цикл -->
       <section>
-        <h3>Жизненный цикл API</h3>
-        <pre><code>Требование → Проектирование → Спецификация → Разработка
-        → Тестирование → Публикация → Сопровождение</code></pre>
-        <p class="small">Аналитик активно работает на первых трёх стадиях,
-        дальше — поддерживает и уточняет контракт.</p>
+        <h2>Жизненный цикл API</h2>
+        <div class="flow">
+          <div class="box">Требование</div>
+          <div class="arrow">→</div>
+          <div class="box hl">Проектирование</div>
+          <div class="arrow">→</div>
+          <div class="box hl">Спецификация</div>
+          <div class="arrow">→</div>
+          <div class="box">Разработка</div>
+          <div class="arrow">→</div>
+          <div class="box">Тестирование</div>
+          <div class="arrow">→</div>
+          <div class="box">Публикация</div>
+          <div class="arrow">→</div>
+          <div class="box">Сопровождение</div>
+        </div>
+        <p class="fragment small">Аналитик активно работает на первых трёх стадиях (<span class="accent">выделены</span>), дальше — поддерживает контракт.</p>
       </section>
 
-      <!-- Роль на стадиях -->
+      <!-- Роль аналитика -->
       <section>
-        <h3>Роль аналитика на каждой стадии</h3>
-        <table>
-          <tr><th>Стадия</th><th>Что делает аналитик</th></tr>
-          <tr><td>Требование</td><td>Собирает бизнес-требования и сценарии</td></tr>
-          <tr><td>Проектирование</td><td>Ресурсы, URI, методы, ошибки, модель данных</td></tr>
-          <tr><td>Спецификация</td><td>OpenAPI + словарь данных</td></tr>
-          <tr><td>Разработка</td><td>Отвечает на вопросы, уточняет контракт</td></tr>
-          <tr><td>Сопровождение</td><td>Управляет изменениями и версиями</td></tr>
-        </table>
+        <h2>Роль аналитика на стадиях</h2>
+        <div class="roles-grid">
+          <div class="role"><b>Требование</b>собирает бизнес-требования и сценарии</div>
+          <div class="role"><b>Проектирование</b>ресурсы, URI, методы, ошибки, модель</div>
+          <div class="role"><b>Спецификация</b>OpenAPI + словарь данных</div>
+          <div class="role"><b>Разработка</b>уточняет контракт, отвечает на вопросы</div>
+          <div class="role"><b>Сопровождение</b>управляет изменениями и версиями</div>
+        </div>
       </section>
 
       <!-- API-first -->
       <section>
-        <h3>API-first: контракт раньше кода</h3>
-        <table>
-          <tr><th>Code-first <span class="bad">✗</span></th><th>API-first <span class="good">✓</span></th></tr>
-          <tr><td>Спецификация «как-нибудь потом»</td><td>Контракт согласован до кода</td></tr>
-          <tr><td>Потребители ждут код</td><td>Работа идёт параллельно</td></tr>
-          <tr><td>Документация устаревает</td><td>Спецификация — источник истины</td></tr>
-        </table>
-        <p class="note">В API-first аналитик — автор контракта. Из спецификации генерируются
-        код, тесты и документация.</p>
+        <h2>API-first: контракт раньше кода</h2>
+        <div class="compare">
+          <div class="side bad">
+            <h4 class="bad">Code-first ✗</h4>
+            <p>Спецификация «потом»</p>
+            <p>Потребители ждут код</p>
+            <p>Документация устаревает</p>
+          </div>
+          <div class="side good">
+            <h4 class="good">API-first ✓</h4>
+            <p>Контракт согласован до кода</p>
+            <p>Работа идёт параллельно</p>
+            <p>Спецификация — источник истины</p>
+          </div>
+        </div>
+        <p class="fragment small">В API-first аналитик — <strong class="accent">автор контракта</strong>. Из спецификации генерируются код, тесты и документация.</p>
       </section>
 
       <!-- Зоны ответственности -->
       <section>
-        <h3>Зоны ответственности</h3>
-        <table>
-          <tr><th>Роль</th><th>Вопрос</th><th>Пример</th></tr>
-          <tr><td>Аналитик</td><td>Что и зачем</td><td>Какие операции, данные, ошибки</td></tr>
-          <tr><td>Архитектор</td><td>Стиль и технологии</td><td>REST или gRPC, масштабирование</td></tr>
-          <tr><td>Разработчик</td><td>Как реализовать</td><td>БД, кэш, внутренняя логика</td></tr>
-          <tr><td>QA</td><td>Соответствие</td><td>Реализация == спецификация</td></tr>
-        </table>
-        <p class="note">Аналитик описывает поведение и данные, а не внутреннюю реализацию.</p>
+        <h2>Зоны ответственности</h2>
+        <div class="roles-grid">
+          <div class="role"><b>Аналитик</b><br>«Что и зачем»<br><span class="small">операции, данные, ошибки</span></div>
+          <div class="role"><b>Архитектор</b><br>«Стиль и технологии»<br><span class="small">REST или gRPC, масштабирование</span></div>
+          <div class="role"><b>Разработчик</b><br>«Как реализовать»<br><span class="small">БД, кэш, внутренняя логика</span></div>
+          <div class="role"><b>QA</b><br>«Соответствие»<br><span class="small">реализация == спецификация</span></div>
+        </div>
       </section>
 
       <!-- Артефакты -->
       <section>
-        <h3>Артефакты аналитика</h3>
-        <ul class="small" style="text-align:left; columns:2">
-          <li>Спецификация OpenAPI</li>
-          <li>Словарь данных</li>
-          <li>Модель данных (JSON Schema)</li>
-          <li>Матрица ошибок</li>
-          <li>Схема ресурсов и URI</li>
-          <li>Сценарии использования</li>
-          <li>Требования к безопасности</li>
-          <li>Checklist ревью</li>
-        </ul>
+        <h2>Артефакты аналитика</h2>
+        <div class="grid cols4">
+          <div class="tile hl">Спецификация OpenAPI</div>
+          <div class="tile">Словарь данных</div>
+          <div class="tile">Модель данных</div>
+          <div class="tile">Матрица ошибок</div>
+          <div class="tile">Схема ресурсов и URI</div>
+          <div class="tile">Сценарии использования</div>
+          <div class="tile">Требования к безопасности</div>
+          <div class="tile">Checklist ревью</div>
+        </div>
       </section>
 
       <!-- Пример OpenAPI -->
       <section>
-        <h3>Как выглядит результат (OpenAPI)</h3>
-        <pre><code>openapi: 3.1.0
+        <h2>Результат: спецификация OpenAPI</h2>
+        <pre><code data-trim data-noescape>openapi: 3.1.0
 info: { title: Заказы, version: 1.0.0 }
 paths:
   /orders/{id}:
     get:
       summary: Получить заказ
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: id, in: path, required: true,
+            schema: { type: string, format: uuid } }
       responses:
         '200': { description: Заказ найден }
         '404': { description: Заказ не найден }</code></pre>
-        <p class="small">Здесь уже видны решения аналитика: ресурс `orders`, ошибка `404`,
-        идентификатор `uuid`. Этому учимся в модулях 5–13.</p>
+        <p class="fragment small">Решения аналитика: ресурс <code>orders</code>, идентификатор <code>uuid</code>, ошибка <code>404</code>. Этому учимся в модулях 5–13.</p>
+      </section>
+
+      <!-- До/после URI -->
+      <section>
+        <h2>Плохой vs хороший URI</h2>
+        <div class="compare">
+          <div class="side bad">
+            <h4 class="bad">✗ Антипаттерны</h4>
+            <p><code>/getOrderById</code> — глагол</p>
+            <p><code>/deleteUser?id=5</code> — GET для удаления</p>
+            <p><code>/Users/List</code> — регистр + глагол</p>
+          </div>
+          <div class="side good">
+            <h4 class="good">✓ Правильно</h4>
+            <p><code>GET /orders/{id}</code></p>
+            <p><code>DELETE /users/{id}</code></p>
+            <p><code>GET /users</code></p>
+          </div>
+        </div>
+        <p class="fragment small">Ресурсы — существительные во множественном числе, без глаголов. Подробно — модуль 5.</p>
+      </section>
+
+      <!-- Бизнес-требование -> API -->
+      <section>
+        <h2>Бизнес-требование → требование к API</h2>
+        <div class="grid cols2">
+          <div class="tile"><b>Бизнес</b>«Покупатель должен видеть список своих заказов»</div>
+          <div class="tile hl fragment"><b>API</b><code>GET /orders</code> — список заказов текущего пользователя, с пагинацией</div>
+        </div>
+        <div class="grid cols2">
+          <div class="tile"><b>Бизнес</b>«Менеджер меняет статус заказа»</div>
+          <div class="tile hl fragment"><b>API</b><code>PATCH /orders/{id}</code> — статус, доступ только роли менеджера</div>
+        </div>
       </section>
 
       <!-- Типовые ошибки -->
       <section>
-        <h3>Типовые ошибки аналитика</h3>
-        <ul class="small" style="text-align:left">
-          <li><span class="bad">✗</span> Писать «на пальцах» вместо спецификации</li>
-          <li><span class="bad">✗</span> Отдавать в API структуру БД</li>
-          <li><span class="bad">✗</span> Описывать только успешный сценарий</li>
-          <li><span class="bad">✗</span> Не думать о потребителе</li>
-          <li><span class="bad">✗</span> Ломать API без версии</li>
-          <li><span class="bad">✗</span> Не согласовывать формат данных (деньги, даты)</li>
+        <h2>Типовые ошибки аналитика</h2>
+        <ul class="small" style="line-height:2">
+          <li class="fragment"><span class="bad">✗</span> Писать «на пальцах» вместо спецификации</li>
+          <li class="fragment"><span class="bad">✗</span> Отдавать в API структуру БД</li>
+          <li class="fragment"><span class="bad">✗</span> Описывать только успешный сценарий</li>
+          <li class="fragment"><span class="bad">✗</span> Не думать о потребителе</li>
+          <li class="fragment"><span class="bad">✗</span> Ломать API без версии</li>
+          <li class="fragment"><span class="bad">✗</span> Не согласовывать формат (деньги, даты)</li>
         </ul>
+      </section>
+
+      <!-- Мини-проверка -->
+      <section>
+        <h2>Мини-проверка</h2>
+        <div class="quiz-box">
+          <p class="q">Кто отвечает за то, <strong>какие операции и данные</strong> должны быть в API?</p>
+          <div class="opt fragment">A) Разработчик</div>
+          <div class="opt fragment">B) Архитектор</div>
+          <div class="opt fragment correct" data-fragment-index="4">C) Системный аналитик ✓</div>
+          <div class="opt fragment" data-fragment-index="3">D) QA-инженер</div>
+        </div>
+        <p class="fragment small" data-fragment-index="5">Аналитик отвечает за «что» и «зачем», разработчик — за «как».</p>
       </section>
 
       <!-- Итог -->
       <section>
-        <h3>Итог модуля</h3>
-        <ul class="small" style="text-align:left">
-          <li>объяснять, что такое API и зачем он бизнесу;</li>
-          <li>видеть место аналитика в жизненном цикле;</li>
-          <li>обосновывать API-first;</li>
-          <li>различать зоны ответственности;</li>
-          <li>называть артефакты аналитика;</li>
-          <li>узнавать типовые ошибки.</li>
+        <h2>Итог модуля</h2>
+        <ul class="small" style="line-height:2">
+          <li class="fragment">объяснять, что такое API и зачем он бизнесу</li>
+          <li class="fragment">видеть место аналитика в жизненном цикле</li>
+          <li class="fragment">обосновывать API-first</li>
+          <li class="fragment">различать зоны ответственности</li>
+          <li class="fragment">называть артефакты аналитика</li>
+          <li class="fragment">узнавать типовые ошибки</li>
         </ul>
-        <p class="small">Практика: задания · Тест: 20 вопросов · Кейсы · Карточки</p>
       </section>
 
-      <section>
-        <h3>Что дальше?</h3>
+      <section style="text-align:center">
+        <h2 style="color:#fff">Что дальше?</h2>
         <p>Модуль 2 — HTTP: язык, на котором говорят все REST API.</p>
       </section>
 

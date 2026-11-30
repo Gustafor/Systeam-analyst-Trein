@@ -636,28 +636,60 @@
     }
     var rng = makeRng();
     var queue = shuffle(terms.map(function (_, i) { return i; }), rng);
-    var known = 0;
 
     function frontText(t) { return direction === "forward" ? t.term : t.def; }
     function backText(t) { return direction === "forward" ? t.def : t.term; }
 
-    var status = h("div", { class: "score cards-status" });
+    // Прогресс изучения (сохраняется в браузере)
+    var knownSet = {};
+    terms.forEach(function (t) { knownSet[t.term] = localStorage.getItem("course:card:known:" + t.term) === "1"; });
+
+    var progress = h("div", { class: "card-progress" });
+    var barWrap = h("div", { class: "progress" });
+    var bar = h("div", { class: "progress-bar" });
+    var label = h("div", { class: "progress-label" });
+    barWrap.appendChild(bar); barWrap.appendChild(label);
+    var dots = h("div", { class: "card-dots" });
+    var dotEls = terms.map(function () { return h("span", { class: "card-dot" }); });
+    dotEls.forEach(function (d) { dots.appendChild(d); });
+    progress.appendChild(barWrap); progress.appendChild(dots);
+
+    function updateProgress() {
+      var known = terms.filter(function (t) { return knownSet[t.term]; }).length;
+      label.textContent = "Освоено " + known + " из " + terms.length;
+      bar.style.width = Math.round(known / terms.length * 100) + "%";
+      terms.forEach(function (t, i) { dotEls[i].classList.toggle("known", !!knownSet[t.term]); });
+    }
+    function markKnown(t, val) {
+      knownSet[t.term] = val;
+      localStorage.setItem("course:card:known:" + t.term, val ? "1" : "0");
+      updateProgress();
+    }
+
     var card = h("div", { class: "flashcard" });
     var front = h("div", { class: "flash-front" });
+    var frontTerm = h("div", { class: "flash-term" });
+    var frontHint = h("div", { class: "flash-hint", text: "кликни, чтобы перевернуть" });
+    front.appendChild(frontTerm); front.appendChild(frontHint);
     var back = h("div", { class: "flash-back" });
+    var backTerm = h("div", { class: "flash-term" });
+    back.appendChild(backTerm);
     card.appendChild(front); card.appendChild(back);
 
-    var actionBar = h("div", { class: "quiz-toolbar cards-actions" });
+    var actionBar = h("div", { class: "cards-actions" });
     var knowBtn = h("button", { class: "btn btn-know", text: "✓ Знаю" });
     var dontBtn = h("button", { class: "btn btn-dont", text: "✗ Не знаю" });
     actionBar.appendChild(dontBtn); actionBar.appendChild(knowBtn);
+
+    var queueStatus = h("div", { class: "muted cards-queue" });
 
     function show() {
       if (queue.length === 0) {
         container.innerHTML = "";
         var done = h("div", { class: "card done-screen" });
         done.appendChild(h("h3", { text: "🎉 Все карточки выучены" }));
-        done.appendChild(h("p", { text: "Освоено " + known + " терминов." }));
+        var mastered = terms.filter(function (t) { return knownSet[t.term]; }).length;
+        done.appendChild(h("p", { text: "Освоено " + mastered + " из " + terms.length + " терминов." }));
         var again = h("button", { class: "btn btn-primary", text: "Начать заново" });
         again.addEventListener("click", function () { renderLearn(terms, container, direction); });
         done.appendChild(again);
@@ -665,11 +697,11 @@
         return;
       }
       var t = terms[queue[0]];
-      front.textContent = frontText(t);
-      back.textContent = backText(t);
+      frontTerm.textContent = frontText(t);
+      backTerm.textContent = backText(t);
       card.classList.remove("flipped");
       actionBar.style.display = "none";
-      status.textContent = "Выучено " + known + " · осталось " + queue.length;
+      queueStatus.textContent = "Осталось в очереди: " + queue.length;
     }
 
     function flip() {
@@ -679,12 +711,22 @@
     }
     card.addEventListener("click", flip);
 
-    knowBtn.addEventListener("click", function () { known++; queue.shift(); show(); });
-    dontBtn.addEventListener("click", function () { queue.push(queue.shift()); show(); });
+    knowBtn.addEventListener("click", function () {
+      markKnown(terms[queue[0]], true);
+      queue.shift();
+      show();
+    });
+    dontBtn.addEventListener("click", function () {
+      markKnown(terms[queue[0]], false);
+      queue.push(queue.shift());
+      show();
+    });
 
-    container.appendChild(status);
+    container.appendChild(progress);
     container.appendChild(card);
     container.appendChild(actionBar);
+    container.appendChild(queueStatus);
+    updateProgress();
     show();
   }
 
