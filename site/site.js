@@ -502,48 +502,219 @@
 
   // --- Карточки терминов ----------------------------------------------------
 
+  // Загружаем термины из всех готовых модулей — получаем общий пул курса.
   function loadCards() {
-    fetchFile("terms.json").then(function (data) {
-      var wrap = document.getElementById("tab-cards");
-      wrap.innerHTML = "";
-      var terms = data.terms || [];
-      if (terms.length === 0) { notFound(wrap, "terms.json"); return; }
+    var wrap = document.getElementById("tab-cards");
+    wrap.innerHTML = "";
+    var readyMods = window.COURSE.modules.filter(function (m) { return m.ready; });
+    Promise.all(readyMods.map(function (m) {
+      return fetch("modules/" + m.path + "/terms.json")
+        .then(function (r) { return r.ok ? r.json() : { terms: [] }; })
+        .catch(function () { return { terms: [] }; });
+    })).then(function (results) {
+      var all = [];
+      results.forEach(function (res, i) {
+        var mod = readyMods[i];
+        (res.terms || []).forEach(function (t) {
+          all.push({ term: t.term, def: t.def, module: mod.n, moduleTitle: mod.title });
+        });
+      });
+      if (all.length === 0) { notFound(wrap, "terms.json"); return; }
+      renderCards(all, wrap);
+    });
+  }
 
-      var idx = 0, flipped = false;
-      var rng = makeRng();
-      var order = shuffle(terms.map(function (_, i) { return i; }), rng);
+  function renderCards(all, wrap) {
+    var state = { filter: "all", mode: "learn", direction: "forward" };
 
-      var card = h("div", { class: "flashcard" });
-      var front = h("div", { class: "flash-front" });
-      var back = h("div", { class: "flash-back" });
+    // Список модулей, у которых есть термины
+    var mods = [];
+    var seen = {};
+    all.forEach(function (t) { if (!seen[t.module]) { seen[t.module] = true; mods.push({ n: t.module, title: t.moduleTitle }); } });
+    mods.sort(function (a, b) { return a.n - b.n; });
 
-      function show() {
-        var t = terms[order[idx]];
-        front.textContent = t.term;
-        back.textContent = t.def;
-        flipped = false;
-        card.classList.remove("flipped");
-        counter.textContent = (idx + 1) + " / " + terms.length;
+    // Панель управления
+    var toolbar = h("div", { class: "cards-toolbar" });
+
+    var filter = h("select", { class: "filter-select" });
+    filter.appendChild(h("option", { value: "all", text: "Все модули (" + all.length + ")" }));
+    mods.forEach(function (m) {
+      var cnt = all.filter(function (t) { return t.module === m.n; }).length;
+      filter.appendChild(h("option", { value: String(m.n), text: "Модуль " + m.n + " (" + cnt + ")" }));
+    });
+    toolbar.appendChild(filter);
+
+    var modeBox = h("div", { class: "seg" });
+    var learnBtn = h("button", { class: "btn seg-btn active", text: "Обучение" });
+    var testBtn = h("button", { class: "btn seg-btn", text: "Проверка" });
+    modeBox.appendChild(learnBtn); modeBox.appendChild(testBtn);
+    toolbar.appendChild(modeBox);
+
+    var dirBox = h("div", { class: "seg" });
+    var fwdBtn = h("button", { class: "btn seg-btn active", text: "Термин → Опред." });
+    var revBtn = h("button", { class: "btn seg-btn", text: "Опред. → Термин" });
+    dirBox.appendChild(fwdBtn); dirBox.appendChild(revBtn);
+    toolbar.appendChild(dirBox);
+
+    wrap.appendChild(toolbar);
+    var content = h("div", { class: "cards-content" });
+    wrap.appendChild(content);
+
+    function pool() {
+      return all.filter(function (t) { return state.filter === "all" || t.module === Number(state.filter); });
+    }
+
+    function render() {
+      content.innerHTML = "";
+      learnBtn.classList.toggle("active", state.mode === "learn");
+      testBtn.classList.toggle("active", state.mode === "test");
+      fwdBtn.classList.toggle("active", state.direction === "forward");
+      revBtn.classList.toggle("active", state.direction === "reverse");
+      var terms = pool();
+      if (state.mode === "learn") renderLearn(terms, content, state.direction);
+      else renderTest(terms, content, state.direction);
+    }
+
+    filter.addEventListener("change", function () { state.filter = filter.value; render(); });
+    learnBtn.addEventListener("click", function () { state.mode = "learn"; render(); });
+    testBtn.addEventListener("click", function () { state.mode = "test"; render(); });
+    fwdBtn.addEventListener("click", function () { state.direction = "forward"; render(); });
+    revBtn.addEventListener("click", function () { state.direction = "reverse"; render(); });
+
+    render();
+  }
+
+  function renderLearn(terms, container, direction) {
+    if (terms.length === 0) {
+      container.appendChild(h("p", { class: "muted", text: "В выбранном модуле нет терминов." }));
+      return;
+    }
+    var rng = makeRng();
+    var queue = shuffle(terms.map(function (_, i) { return i; }), rng);
+    var known = 0;
+
+    function frontText(t) { return direction === "forward" ? t.term : t.def; }
+    function backText(t) { return direction === "forward" ? t.def : t.term; }
+
+    var status = h("div", { class: "score cards-status" });
+    var card = h("div", { class: "flashcard" });
+    var front = h("div", { class: "flash-front" });
+    var back = h("div", { class: "flash-back" });
+    card.appendChild(front); card.appendChild(back);
+
+    var actionBar = h("div", { class: "quiz-toolbar cards-actions" });
+    var knowBtn = h("button", { class: "btn btn-know", text: "✓ Знаю" });
+    var dontBtn = h("button", { class: "btn btn-dont", text: "✗ Не знаю" });
+    actionBar.appendChild(dontBtn); actionBar.appendChild(knowBtn);
+
+    function show() {
+      if (queue.length === 0) {
+        container.innerHTML = "";
+        var done = h("div", { class: "card done-screen" });
+        done.appendChild(h("h3", { text: "🎉 Все карточки выучены" }));
+        done.appendChild(h("p", { text: "Освоено " + known + " терминов." }));
+        var again = h("button", { class: "btn btn-primary", text: "Начать заново" });
+        again.addEventListener("click", function () { renderLearn(terms, container, direction); });
+        done.appendChild(again);
+        container.appendChild(done);
+        return;
       }
+      var t = terms[queue[0]];
+      front.textContent = frontText(t);
+      back.textContent = backText(t);
+      card.classList.remove("flipped");
+      actionBar.style.display = "none";
+      status.textContent = "Выучено " + known + " · осталось " + queue.length;
+    }
 
-      card.appendChild(front);
-      card.appendChild(back);
-      card.addEventListener("click", function () { flipped = !flipped; card.classList.toggle("flipped", flipped); });
+    function flip() {
+      var flipped = card.classList.contains("flipped");
+      card.classList.toggle("flipped", !flipped);
+      actionBar.style.display = flipped ? "none" : "flex";
+    }
+    card.addEventListener("click", flip);
 
-      var controls = h("div", { class: "quiz-toolbar" });
-      var prev = h("button", { class: "btn", text: "←" });
-      var counter = h("span", { class: "score" });
-      var next = h("button", { class: "btn", text: "→" });
-      var shuffleBtn = h("button", { class: "btn", text: "⟳ Перемешать" });
-      prev.addEventListener("click", function () { idx = (idx - 1 + terms.length) % terms.length; show(); });
-      next.addEventListener("click", function () { idx = (idx + 1) % terms.length; show(); });
-      shuffleBtn.addEventListener("click", function () { order = shuffle(order, rng); idx = 0; show(); });
-      controls.appendChild(prev); controls.appendChild(next); controls.appendChild(shuffleBtn); controls.appendChild(counter);
+    knowBtn.addEventListener("click", function () { known++; queue.shift(); show(); });
+    dontBtn.addEventListener("click", function () { queue.push(queue.shift()); show(); });
 
-      wrap.appendChild(controls);
-      wrap.appendChild(card);
-      show();
-    }).catch(function () { notFound(document.getElementById("tab-cards"), "terms.json"); });
+    container.appendChild(status);
+    container.appendChild(card);
+    container.appendChild(actionBar);
+    show();
+  }
+
+  function renderTest(terms, container, direction) {
+    if (terms.length < 2) {
+      container.appendChild(h("p", { class: "muted", text: "Нужно минимум 2 термина для проверки." }));
+      return;
+    }
+    var rng = makeRng();
+    var order = shuffle(terms.map(function (_, i) { return i; }), rng);
+    var qi = 0, score = 0;
+
+    var status = h("div", { class: "score" });
+    var prompt = h("div", { class: "ex-question" });
+    var opts = h("div", { class: "qa-options" });
+    var feedback = h("div", { class: "qa-explanation", style: "display:none" });
+    var nextBtn = h("button", { class: "btn btn-primary", text: "Следующий →" });
+    var bar = h("div", { class: "quiz-toolbar" });
+    bar.appendChild(nextBtn); bar.appendChild(status);
+
+    function showQuestion() {
+      if (qi >= order.length) {
+        container.innerHTML = "";
+        var done = h("div", { class: "card done-screen" });
+        done.appendChild(h("h3", { text: "Проверка завершена" }));
+        done.appendChild(h("p", { text: "Результат: " + score + " из " + order.length + "." }));
+        var again = h("button", { class: "btn btn-primary", text: "Пройти ещё раз" });
+        again.addEventListener("click", function () { renderTest(terms, container, direction); });
+        done.appendChild(again);
+        container.appendChild(done);
+        return;
+      }
+      var t = terms[order[qi]];
+      var promptText = direction === "forward" ? t.term : t.def;
+      var correctText = direction === "forward" ? t.def : t.term;
+      var pool2 = direction === "forward"
+        ? terms.map(function (x) { return x.def; })
+        : terms.map(function (x) { return x.term; });
+      var dist = shuffle(pool2.filter(function (x) { return x !== correctText; }), rng).slice(0, 3);
+      var options = shuffle([correctText].concat(dist), rng);
+
+      prompt.textContent = (direction === "forward" ? "Что означает: " : "Какой термин означает: ") + promptText;
+      opts.innerHTML = "";
+      opts.classList.remove("answered");
+      feedback.style.display = "none";
+
+      options.forEach(function (optText) {
+        var b = h("button", { class: "option", text: optText });
+        b.addEventListener("click", function () {
+          if (opts.classList.contains("answered")) return;
+          opts.classList.add("answered");
+          var ok = optText === correctText;
+          if (ok) { b.classList.add("correct"); score++; }
+          else {
+            b.classList.add("wrong");
+            opts.querySelectorAll(".option").forEach(function (o) { if (o.textContent === correctText) o.classList.add("correct"); });
+          }
+          feedback.style.display = "block";
+          feedback.innerHTML = "";
+          feedback.appendChild(h("strong", { text: ok ? "Верно." : "Неверно." }));
+          feedback.appendChild(h("span", { text: " Ответ: " + correctText }));
+          status.textContent = "Счёт: " + score;
+        });
+        opts.appendChild(b);
+      });
+      status.textContent = "Вопрос " + (qi + 1) + " / " + order.length;
+    }
+
+    nextBtn.addEventListener("click", function () { qi++; showQuestion(); });
+
+    container.appendChild(prompt);
+    container.appendChild(opts);
+    container.appendChild(feedback);
+    container.appendChild(bar);
+    showQuestion();
   }
 
   // --- Инициализация --------------------------------------------------------

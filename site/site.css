@@ -203,3 +203,18 @@ a:hover { text-decoration: underline; }
 .flashcard.flipped .flash-front { transform: rotateY(180deg); }
 .flashcard.flipped .flash-back { transform: rotateY(0deg); }
 .flash-hint { color: var(--muted); font-size: 0.85rem; }
+
+/* Карточки: панель управления */
+.cards-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 16px; }
+.filter-select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff; color: var(--text); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg-btn { border: none; border-radius: 0; margin: 0; background: #fff; color: var(--muted); }
+.seg-btn.active { background: var(--accent); color: #fff; }
+.cards-content { margin-top: 8px; }
+.cards-status { display: block; margin-bottom: 10px; }
+.cards-actions { display: flex; justify-content: center; }
+.btn-know { background: #e7f6ee; color: var(--done); border-color: #b7e3c8; }
+.btn-know:hover { background: #d7efdf; }
+.btn-dont { background: #fdecea; color: #c0392b; border-color: #f5c6c0; }
+.btn-dont:hover { background: #fadbd8; }
+.done-screen { text-align: center; padding: 32px 24px; }
