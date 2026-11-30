@@ -35,6 +35,16 @@
 - `solutions.md` — эталонные решения.
 - `quiz.md` — тест с ответами.
 
+## Дополнительные материалы
+
+- `templates/` — шаблоны модулей и артефактов (OpenAPI, схема ошибки, словарь данных и др.).
+- `scripts/generate_tasks.py` — генератор дополнительных практических заданий:
+
+```powershell
+python scripts/generate_tasks.py --list
+python scripts/generate_tasks.py --module uri --count 3 --answers
+```
+
 ## Статус
 
 Курс в активной разработке. Актуальный прогресс — в [PLAN.md](PLAN.md).

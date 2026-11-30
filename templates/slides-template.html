@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Модуль N. Название модуля</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/theme/white.css" id="theme" />
+  <style>
+    .reveal { font-size: 30px; }
+    .reveal h1, .reveal h2, .reveal h3 { color: #1a3a5c; text-transform: none; }
+    .reveal table { font-size: 0.7em; margin: 0 auto; }
+    .reveal pre { font-size: 0.6em; box-shadow: none; }
+    .reveal .note { font-size: 0.65em; color: #555; border-left: 4px solid #1a3a5c; padding-left: 16px; }
+    .reveal section .small { font-size: 0.6em; }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- Титульный слайд -->
+      <section>
+        <h2>Название модуля</h2>
+        <p>Модуль N · Уровень XXX · ~XX мин</p>
+        <p class="small">Курс «Проектирование API для системного аналитика»</p>
+      </section>
+
+      <!-- Слайд с содержанием -->
+      <section>
+        <h3>План модуля</h3>
+        <ol>
+          <li>Тема 1</li>
+          <li>Тема 2</li>
+          <li>Тема 3</li>
+        </ol>
+      </section>
+
+      <!-- Слайд с текстом -->
+      <section>
+        <h3>Заголовок слайда</h3>
+        <p>Основной текст.</p>
+        <p class="note">Пояснение или важная мысль.</p>
+      </section>
+
+      <!-- Слайд с таблицей -->
+      <section>
+        <h3>Сравнение</h3>
+        <table>
+          <tr><th>Колонка 1</th><th>Колонка 2</th></tr>
+          <tr><td>...</td><td>...</td></tr>
+        </table>
+      </section>
+
+      <!-- Слайд с кодом -->
+      <section>
+        <h3>Пример</h3>
+        <pre><code># код / спецификация</code></pre>
+      </section>
+
+      <!-- Итог -->
+      <section>
+        <h3>Итог модуля</h3>
+        <ul>
+          <li>пункт</li>
+          <li>пункт</li>
+        </ul>
+        <p class="small">Практика: tasks.md · Решения: solutions.md · Тест: quiz.md</p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: true,
+      transition: 'slide',
+      width: 1280,
+      height: 800
+    });
+  </script>
+</body>
+</html>

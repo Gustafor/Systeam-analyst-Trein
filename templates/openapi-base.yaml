@@ -1,0 +1,38 @@
+# Базовый шаблон OpenAPI 3.1
+# Используй как каркас для новой спецификации.
+# Комментарии ниже — пояснения, их можно удалять.
+
+openapi: 3.1.0                      # Версия спецификации
+
+info:                               # Метаданные API
+  title: Название вашего API        # Обязательно
+  version: 1.0.0                    # Версия API (semver)
+  description: |
+    Краткое описание назначения API.
+    Поддерживает Markdown: **жирный**, списки и т.д.
+  contact:                          # Необязательно
+    name: Команда API
+    email: api@example.com
+
+servers:                            # Базовые адреса API
+  - url: https://api.example.com/v1 # Версию можно заложить в URL
+    description: Production
+  - url: https://staging.example.com/v1
+    description: Staging
+
+tags:                               # Группировка операций для документации
+  - name: orders
+    description: Операции с заказами
+  - name: catalog
+    description: Каталог товаров
+
+paths: {}                           # Здесь описываются эндпоинты (см. модули 10-11)
+
+components:                         # Переиспользуемые объекты (см. модуль 12)
+  schemas: {}                       # Модели данных
+  parameters: {}                    # Переиспользуемые параметры
+  responses: {}                     # Переиспользуемые ответы (в т.ч. ошибки)
+  securitySchemes: {}               # Схемы авторизации (см. модуль 19)
+  examples: {}                      # Именованные примеры
+
+security: []                        # Глобальные требования безопасности (см. модуль 19)
