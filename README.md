@@ -4,9 +4,9 @@
 
 ## Что внутри
 
-- **29 модулей** + сквозной проект.
+- **30 модулей** + сквозной проект.
 - **3 уровня:** Junior → Middle → Senior.
-- **Стили API:** REST, OpenAPI/Swagger, gRPC, асинхронные (event-driven), GraphQL (обзор).
+- **Стили API:** REST, OpenAPI/Swagger, gRPC, асинхронные (event-driven), GraphQL (обзор), Elasticsearch (поиск).
 - **Формат:** Markdown-уроки + презентации Reveal.js.
 - **Практика:** задания + эталонные решения + тесты + кейсы.
 - **Инструменты:** Swagger Editor, Postman.
@@ -22,7 +22,7 @@
 | Уровень | Модули | Описание |
 |---|---|---|
 | **Junior** | `modules/junior/` | Фундамент: HTTP, REST, ресурсы, методы, ошибки, версионирование |
-| **Middle** | `modules/middle/` | OpenAPI, моделирование данных, документация, авторизация |
+| **Middle** | `modules/middle/` | OpenAPI, моделирование данных, документация, поиск (Elasticsearch), авторизация |
 | **Senior** | `modules/senior/` | Идемпотентность, асинхронность, gRPC, AsyncAPI, безопасность, governance |
 | **Проект** | `project/` | Сквозной проект: API от ТЗ до спецификации |
 
