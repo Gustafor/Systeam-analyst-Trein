@@ -163,89 +163,192 @@
     }).catch(function () {});
   }
 
-  // --- Задания --------------------------------------------------------------
-
-  function parseSections(text) {
-    var lines = text.split(/\r?\n/);
-    var sections = [], current = null;
-    var re = /^##\s+Задание\s+(\d+)\s*[.:]?\s*(.*)$/;
-    lines.forEach(function (line) {
-      var m = line.match(re);
-      if (m) { if (current) sections.push(current); current = { n: m[1], title: m[2].trim(), body: [] }; }
-      else if (current) current.body.push(line);
-    });
-    if (current) sections.push(current);
-    sections.forEach(function (s) { s.body = s.body.join("\n").trim(); });
-    return sections;
-  }
+  // --- Задания (аккордеон + пошаговый мастер + автопроверка) ----------------
 
   function loadTasks() {
     var m = getModulePath();
-    Promise.all([
-      fetchFile("tasks.md"),
-      fetchFile("solutions.md").catch(function () { return ""; }),
-    ]).then(function (res) {
-      var tasks = parseSections(res[0]);
-      var sols = parseSections(res[1]);
-      var solMap = {};
-      sols.forEach(function (s) { solMap[s.n] = s.body; });
-
+    fetchFile("tasks.json").then(function (data) {
       var wrap = document.getElementById("tab-tasks");
       wrap.innerHTML = "";
-      if (tasks.length === 0) { notFound(wrap, "tasks.md"); return; }
+      var tasks = data.tasks || [];
+      if (tasks.length === 0) { notFound(wrap, "tasks.json"); return; }
+      renderTasks(tasks, wrap, m);
+    }).catch(function () { notFound(document.getElementById("tab-tasks"), "tasks.json"); });
+  }
 
-      var progress = h("div", { class: "progress" });
-      var bar = h("div", { class: "progress-bar" });
-      var label = h("div", { class: "progress-label" });
-      progress.appendChild(bar); progress.appendChild(label);
-      wrap.appendChild(progress);
+  function renderTasks(tasks, wrap, m) {
+    var progress = h("div", { class: "progress" });
+    var bar = h("div", { class: "progress-bar" });
+    var label = h("div", { class: "progress-label" });
+    progress.appendChild(bar); progress.appendChild(label);
+    wrap.appendChild(progress);
 
-      function updateProgress() {
-        var done = tasks.filter(function (t) { return window.Progress.taskDone(m, t.n); }).length;
-        label.textContent = "Выполнено " + done + " из " + tasks.length;
-        bar.style.width = Math.round(done / tasks.length * 100) + "%";
-      }
+    function updateProgress() {
+      var done = tasks.filter(function (t) { return window.Progress.taskDone(m, t.id); }).length;
+      label.textContent = "Выполнено " + done + " из " + tasks.length;
+      bar.style.width = Math.round(done / tasks.length * 100) + "%";
+    }
 
-      tasks.forEach(function (task) {
-        var card = h("div", { class: "card task-card" });
-        var head = h("div", { class: "task-head" });
-        var cb = h("input", { type: "checkbox", class: "task-check" });
-        cb.checked = window.Progress.taskDone(m, task.n);
-        cb.addEventListener("change", function () {
-          window.Progress.setTaskDone(m, task.n, cb.checked);
-          card.classList.toggle("done", cb.checked);
-          updateProgress();
-        });
-        head.appendChild(cb);
-        head.appendChild(h("span", { class: "task-title", text: "Задание " + task.n + (task.title ? ". " + task.title : "") }));
-        card.appendChild(head);
+    var acc = h("div", { class: "accordion" });
+    wrap.appendChild(acc);
 
-        var body = h("div", { class: "task-body" });
-        markdownInto(body, task.body);
-        card.appendChild(body);
+    tasks.forEach(function (task) {
+      var item = h("div", { class: "acc-item" });
+      var head = h("div", { class: "acc-head" });
 
-        var answerKey = "course:taskanswer:" + m + ":" + task.n;
-        var ta = h("textarea", { class: "task-answer", placeholder: "Напиши своё решение здесь, своими словами…" });
-        ta.value = localStorage.getItem(answerKey) || "";
-        ta.addEventListener("input", function () { localStorage.setItem(answerKey, ta.value); });
-        card.appendChild(ta);
-
-        if (solMap[task.n]) {
-          var reveal = h("button", { class: "btn btn-reveal", text: "Показать эталонное решение" });
-          var sol = h("div", { class: "solution", style: "display:none" });
-          markdownInto(sol, solMap[task.n]);
-          reveal.addEventListener("click", function () {
-            var open = sol.style.display !== "none";
-            sol.style.display = open ? "none" : "block";
-            reveal.textContent = open ? "Скрыть эталонное решение" : "Показать эталонное решение";
-          });
-          card.appendChild(reveal);
-          card.appendChild(sol);
-        }
-        wrap.appendChild(card);
+      var cb = h("input", { type: "checkbox", class: "task-check" });
+      cb.checked = window.Progress.taskDone(m, task.id);
+      cb.addEventListener("click", function (e) { e.stopPropagation(); });
+      cb.addEventListener("change", function () {
+        window.Progress.setTaskDone(m, task.id, cb.checked);
+        head.classList.toggle("done", cb.checked);
+        updateProgress();
       });
-      updateProgress();
-    }).catch(function () { notFound(document.getElementById("tab-tasks"), "tasks.md"); });
+
+      var title = h("span", { class: "acc-title", text: "Задание " + task.id + ". " + task.title });
+      var chev = h("span", { class: "acc-chev", text: "▾" });
+      head.appendChild(cb); head.appendChild(title); head.appendChild(chev);
+      if (cb.checked) head.classList.add("done");
+
+      var body = h("div", { class: "acc-body", style: "display:none" });
+      var wizardRendered = false;
+
+      head.addEventListener("click", function () {
+        var open = body.style.display !== "none";
+        acc.querySelectorAll(".acc-item").forEach(function (it) {
+          it.querySelector(".acc-body").style.display = "none";
+          it.querySelector(".acc-head").classList.remove("open");
+        });
+        if (!open) {
+          body.style.display = "block";
+          head.classList.add("open");
+          if (!wizardRendered) {
+            renderWizard(task, body, m, function () {
+              cb.checked = true;
+              window.Progress.setTaskDone(m, task.id, true);
+              head.classList.add("done");
+              updateProgress();
+            });
+            wizardRendered = true;
+          }
+        }
+      });
+
+      item.appendChild(head); item.appendChild(body);
+      acc.appendChild(item);
+    });
+
+    updateProgress();
+  }
+
+  function renderWizard(task, container, m, onComplete) {
+    var steps = task.steps || [];
+    var stepIndex = 0;
+
+    function answerKey(i) { return "course:taskanswer:" + m + ":" + task.id + ":" + i; }
+
+    var stepLabel = h("div", { class: "wizard-step" });
+    var prompt = h("div", { class: "wizard-prompt" });
+
+    var ta = h("textarea", { class: "task-answer" });
+    ta.addEventListener("input", function () { localStorage.setItem(answerKey(stepIndex), ta.value); });
+
+    var checkResult = h("div", { class: "check-result", style: "display:none" });
+    var hintBox = h("div", { class: "solution", style: "display:none" });
+    var solBox = h("div", { class: "solution", style: "display:none" });
+
+    var actions = h("div", { class: "quiz-toolbar" });
+    var checkBtn = h("button", { class: "btn btn-primary", text: "Проверить" });
+    var hintBtn = h("button", { class: "btn", text: "Подсказка" });
+    var solBtn = h("button", { class: "btn btn-reveal", text: "Решение" });
+    actions.appendChild(checkBtn); actions.appendChild(hintBtn); actions.appendChild(solBtn);
+
+    var nav = h("div", { class: "wizard-nav" });
+    var prevBtn = h("button", { class: "btn", text: "← Назад" });
+    var nextBtn = h("button", { class: "btn btn-primary", text: "Далее →" });
+    nav.appendChild(prevBtn); nav.appendChild(nextBtn);
+
+    function show() {
+      var step = steps[stepIndex];
+      stepLabel.textContent = "Шаг " + (stepIndex + 1) + " из " + steps.length;
+      prompt.textContent = step.prompt;
+      ta.value = localStorage.getItem(answerKey(stepIndex)) || "";
+      ta.placeholder = step.placeholder || "Напиши свой ответ…";
+      checkResult.style.display = "none";
+      checkResult.innerHTML = "";
+      hintBox.style.display = "none";
+      hintBox.innerHTML = "";
+      solBox.style.display = "none";
+      solBox.innerHTML = "";
+      hintBtn.textContent = "Подсказка";
+      solBtn.textContent = "Решение";
+      prevBtn.style.display = stepIndex === 0 ? "none" : "inline-block";
+      nextBtn.textContent = stepIndex === steps.length - 1 ? "Завершить задание ✓" : "Далее →";
+    }
+
+    checkBtn.addEventListener("click", function () {
+      var kws = steps[stepIndex].keywords || [];
+      var lower = (ta.value || "").toLowerCase();
+      var results = kws.map(function (k) { return { k: k, found: lower.indexOf(k) !== -1 }; });
+      var found = results.filter(function (r) { return r.found; }).length;
+      checkResult.innerHTML = "";
+      checkResult.appendChild(h("div", { class: "check-summary", text: "Найдено " + found + " из " + kws.length + " ключевых моментов" }));
+      var list = h("ul", { class: "check-list" });
+      results.forEach(function (r) {
+        list.appendChild(h("li", { class: r.found ? "found" : "missed", text: (r.found ? "✓ " : "✗ ") + r.k }));
+      });
+      checkResult.appendChild(list);
+      checkResult.style.display = "block";
+    });
+
+    hintBtn.addEventListener("click", function () {
+      if (hintBox.style.display === "none") {
+        hintBox.innerHTML = "";
+        hintBox.appendChild(h("strong", { text: "Подсказка: " }));
+        hintBox.appendChild(h("span", { text: steps[stepIndex].hint || "" }));
+        hintBox.style.display = "block";
+        hintBtn.textContent = "Скрыть подсказку";
+      } else {
+        hintBox.style.display = "none";
+        hintBtn.textContent = "Подсказка";
+      }
+    });
+
+    solBtn.addEventListener("click", function () {
+      if (solBox.style.display === "none") {
+        solBox.innerHTML = "";
+        markdownInto(solBox, steps[stepIndex].solution || "");
+        solBox.style.display = "block";
+        solBtn.textContent = "Скрыть решение";
+      } else {
+        solBox.style.display = "none";
+        solBtn.textContent = "Решение";
+      }
+    });
+
+    function goNext() {
+      if (stepIndex < steps.length - 1) { stepIndex++; show(); }
+      else {
+        if (onComplete) onComplete();
+        container.innerHTML = "";
+        var done = h("div", { class: "done-screen" });
+        done.appendChild(h("h3", { text: "✅ Задание выполнено" }));
+        done.appendChild(h("p", { class: "muted", text: "Ты прошёл все шаги задания " + task.id + ". Ответы сохранены." }));
+        container.appendChild(done);
+      }
+    }
+    nextBtn.addEventListener("click", goNext);
+    prevBtn.addEventListener("click", function () { if (stepIndex > 0) { stepIndex--; show(); } });
+
+    container.appendChild(stepLabel);
+    container.appendChild(prompt);
+    container.appendChild(ta);
+    container.appendChild(checkResult);
+    container.appendChild(hintBox);
+    container.appendChild(solBox);
+    container.appendChild(actions);
+    container.appendChild(nav);
+    show();
   }
 
   // --- Тест -----------------------------------------------------------------
